@@ -1,0 +1,9 @@
+/mujina
+/dist/
+*.test
+*.out
+.DS_Store
+.env
+.env.*
+# Rules of your own database, when you try things in this folder.
+/mujina.rules
