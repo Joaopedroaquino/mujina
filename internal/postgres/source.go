@@ -75,8 +75,8 @@ func (s *Source) start(ctx context.Context) (err error) {
 	return nil
 }
 
-// oldest is the first version of Postgres that has everything in columnsSQL.
-const oldest = 12
+// oldest is the first version of Postgres that the tests run on.
+const oldest = 14
 
 // Close ends the transaction. There is never anything to save.
 func (s *Source) Close(ctx context.Context) error { return s.conn.Close(ctx) }
