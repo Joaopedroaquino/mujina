@@ -34,6 +34,8 @@ CREATE TABLE order_items (
 	PRIMARY KEY (order_id, sku)
 );
 
+CREATE VIEW last_customers AS SELECT id, name, email, phone, plan FROM customers ORDER BY id DESC LIMIT 4;
+
 INSERT INTO customers (name, email, phone, birth_date, plan, settings, created_at)
 SELECT first || ' ' || last, lower(first || '.' || last) || i || '@example.com',
 	'+55 11 9' || lpad((random() * 99999999)::int::text, 8, '0'), date '1955-01-01' + (random() * 18000)::int,

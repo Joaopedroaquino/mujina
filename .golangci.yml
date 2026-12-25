@@ -57,6 +57,12 @@ linters:
         - G204 # it runs pg_dump and docker, and nothing that came from a database
         - G404 # the dice come from ChaCha8 with a secret, and repeat on purpose
 
+  exclusions:
+    rules:
+      # It only runs on the computer of whoever works on Mujina.
+      - path: ^tools/
+        linters: [gosec]
+
 formatters:
   enable:
     - gofumpt

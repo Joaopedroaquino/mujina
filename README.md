@@ -7,9 +7,21 @@
 
 <p align="center"><b>Looks like your users. Has no face.</b></p>
 
-<p align="center">A small copy of your Postgres, with nobody in it. <a href="README.pt-BR.md">Português</a></p>
+<p align="center">A small, masked copy of your PostgreSQL database, for development, tests and staging.<br><a href="README.pt-BR.md">Português</a></p>
 
----
+<p align="center">
+  <a href="https://github.com/Joaopedroaquino/mujina/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Joaopedroaquino/mujina/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/Joaopedroaquino/mujina/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Joaopedroaquino/mujina?color=E8452C"></a>
+  <a href="https://pkg.go.dev/github.com/Joaopedroaquino/mujina"><img alt="Go reference" src="https://pkg.go.dev/badge/github.com/Joaopedroaquino/mujina.svg"></a>
+  <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-15171B"></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-dark.svg">
+    <img alt="The last customers of a shop, one mujina command, and the same customers in the copy, with other names, e-mails and phones" src="docs/assets/demo-light.svg" width="826">
+  </picture>
+</p>
 
 You need real data to work, and you should not have it. So people copy production to a laptop, or work with ten rows that they made up.
 
@@ -19,25 +31,7 @@ Mujina is one command, and there is nothing to configure:
 mujina "$PRODUCTION_URL" postgres://postgres:postgres@localhost/shop
 ```
 
-These are the same four customers, before and after:
-
-```
-  id   |      name       |              email               |      phone       | birth_date | plan
--------+-----------------+----------------------------------+------------------+------------+------
- 40000 | Caio Lima       | caio.lima40000@example.com       | +55 11 955416845 | 1963-07-01 | pro
- 39999 | Caio Nunes      | caio.nunes39999@example.com      | +55 11 939822018 | 1986-12-14 | free
- 39998 | Helena Rocha    | helena.rocha39998@example.com    | +55 11 975866830 | 1969-01-07 | free
- 39997 | Marina Teixeira | marina.teixeira39997@example.com | +55 11 935515619 | 1958-03-29 | free
-
-  id   |      name       |              email               |      phone       | birth_date | plan
--------+-----------------+----------------------------------+------------------+------------+------
- 40000 | Viau Weka       | qaei.vasi32296@uqoqbma.zzz       | +23 13 508401413 | 1963-05-12 | pro
- 39999 | Fieo Cixic      | jiia.fubal88557@oduvcfu.zzz      | +74 35 528353372 | 1987-02-01 | free
- 39998 | Howole Hunhe    | diyesa.lujqi97688@ozulwla.zzz    | +52 01 305365426 | 1968-12-05 | free
- 39997 | Liseva Diahoima | jilopo.maumuita56860@ututlki.zzz | +43 16 797918380 | 1958-03-23 | free
-```
-
-Their orders are still theirs. The tables, the indexes and the constraints are the same. The 64 MB became 9.
+Every name, e-mail and phone becomes another one of the same shape. The orders still belong to the same customers. The tables, the indexes and the constraints are the same. In the picture, 64 MB became 9.
 
 **What Mujina does not recognise as harmless, it hides.** Other tools ask you to list what is personal, and the column that you forget is the one that leaks. Here, a column that you forget is a dull one.
 
@@ -50,6 +44,14 @@ git clone https://github.com/Joaopedroaquino/mujina && cd mujina && make demo
 ```
 
 ## Install
+
+On macOS and Linux, this leaves the latest `mujina` in the current folder:
+
+```bash
+curl -L "https://github.com/Joaopedroaquino/mujina/releases/latest/download/mujina_$(uname -s)_$(uname -m).tar.gz" | tar xz mujina
+```
+
+For Windows, take it from the [releases](https://github.com/Joaopedroaquino/mujina/releases/latest). With Go:
 
 ```bash
 go install github.com/Joaopedroaquino/mujina/cmd/mujina@latest

@@ -34,6 +34,7 @@ In the terminal, Mujina is five lines, and gets out of the way:
 | `logo-light.svg`, `logo-dark.svg`   | READMEs and sites. Transparent background             |
 | `icon.svg`, `icon.png`              | Avatars and favicons                                  |
 | `social.svg`, `social.png`          | The card that appears when someone shares a link      |
+| `demo-light.svg`, `demo-dark.svg`   | The top of the README. It moves by itself             |
 | `report-light.svg`, `report-dark.svg` | The report in the README                            |
 
 They live in [`docs/assets`](assets). Don't stretch the badger, change its colours or give it eyes.
@@ -49,7 +50,7 @@ In the terminal, Mujina keeps the colours that people already chose. No colour c
 
 ## Images
 
-The report in the README is a real one, of [`examples/shop.sql`](../examples/shop.sql). Never edit images by hand:
+What the commands say in the pictures is real. It comes from [`examples/shop.sql`](../examples/shop.sql). Never edit images by hand:
 
 ```bash
 make images
