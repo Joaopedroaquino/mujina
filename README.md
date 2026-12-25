@@ -100,6 +100,8 @@ A 703 MB database of an airline becomes 9 MB in about 4 seconds, on a laptop.
 
 **The copy is not anonymous.** Ids and dates of events stay, so whoever can see production can find who is who. The length of a name stays too. It is good for your laptop and for your tests. It is not good to publish. [SECURITY.md](SECURITY.md) says exactly what stays.
 
+**It reads the names of columns in English, Portuguese and Spanish.** In another language, the text that it does not know is still hidden, but a salary that is a small number, or that repeats a lot, stays readable. The report shows it, and one line in `mujina.rules` hides it. [Your language](CONTRIBUTING.md#words) is one file.
+
 It copies Postgres, and only Postgres, for now. If you want to write how each column changes, or to back up a whole database, [Greenmask](https://github.com/GreenmaskIO/greenmask) does much more.
 
 ## For scripts and agents
