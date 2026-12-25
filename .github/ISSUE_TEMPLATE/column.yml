@@ -1,0 +1,29 @@
+name: Wrong column
+description: Mujina left a column readable and it should not. Or it hid one for nothing
+labels: [column]
+body:
+  - type: markdown
+    attributes:
+      value: This is the most important kind of report. Please make up the values. Never write real ones here.
+  - type: textarea
+    id: column
+    attributes:
+      label: The column, and what `mujina look` says about it
+      placeholder: "patients.convenio, text, readable: a few values that repeat a lot"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: What its values look like, with made up ones
+      placeholder: "Almost every row has another one, like AB-1234-X"
+    validations:
+      required: true
+  - type: dropdown
+    id: wanted
+    attributes:
+      label: What should happen to it?
+      options: [It should be hidden, It should stay readable]
+    validations:
+      required: true

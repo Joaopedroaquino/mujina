@@ -1,0 +1,24 @@
+name: Bug report
+description: Mujina failed, or the copy is not what it should be
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command, without the passwords, and what it said. Say what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: schema
+    attributes:
+      label: The smallest schema that shows it
+      description: One or two CREATE TABLE are usually enough. Please don't include real data.
+      render: sql
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of Mujina, of both Postgres and your system
+      placeholder: mujina 0.1.0, Postgres 16 to 17, macOS
+    validations:
+      required: true
