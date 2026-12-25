@@ -77,9 +77,21 @@ func TestAFailureSaysWhatHappenedToTheData(t *testing.T) {
 	if code != Failed || !strings.Contains(problems, "Nothing was changed.") {
 		t.Errorf("got %d, %q", code, problems)
 	}
-	code, _, problems = mujina(t, "look", nowhere, "--rules", filepath.Join(t.TempDir(), "x"))
-	if code != Misused || !strings.Contains(problems, "no such file") {
+	missing := filepath.Join(t.TempDir(), "missing.rules")
+	code, _, problems = mujina(t, "look", nowhere, "--rules", missing)
+	if code != Misused || !strings.Contains(problems, missing) || !strings.Contains(problems, "Nothing was changed.") {
 		t.Errorf("got %d, %q", code, problems)
+	}
+}
+
+func TestAMessageEndsOnce(t *testing.T) {
+	c, err := parse([]string{"look", "postgres://a/shop"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const windows = "The system cannot find the file specified."
+	if got := explain(t.Context(), errors.New(windows), c); got != windows+"\nNothing was changed." {
+		t.Errorf("got %q", got)
 	}
 }
 
