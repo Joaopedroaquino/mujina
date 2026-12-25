@@ -58,7 +58,9 @@ type Column struct {
 	// Allowed has the only values that the schema lets in, or nothing when anything goes.
 	Allowed []string
 
-	// Key says that the column is part of a key, or of a reference at either end.
+	// Primary says that the column is part of the primary key.
+	Primary bool
+	// Key says that the column is part of any key, or of a reference at either end.
 	Key bool
 	// Linked says that the column is part of a reference, at either end.
 	Linked bool
@@ -115,6 +117,9 @@ func New(tables []*Table) *Database {
 			for _, i := range key {
 				t.Columns[i].Key = true
 			}
+		}
+		for _, i := range t.Primary {
+			t.Columns[i].Primary = true
 		}
 		for _, r := range t.References {
 			for n := range r.From {
