@@ -38,16 +38,39 @@ func shape(s string, r *rand.Rand) string {
 	out.Grow(len(s))
 	from := 0
 	for _, at := range scheme.FindAllStringIndex(s, -1) {
-		out.WriteString(strings.Map(func(c rune) rune { return letter(c, r) }, s[from:at[0]]))
+		out.WriteString(words(s[from:at[0]], r))
 		out.WriteString(s[at[0]:at[1]])
 		from = at[1]
 	}
-	out.WriteString(strings.Map(func(c rune) rune { return letter(c, r) }, s[from:]))
+	out.WriteString(words(s[from:], r))
 
 	// No real address on the internet ends in z's, so a test that sends e-mails reaches nobody.
 	return ending.ReplaceAllStringFunc(out.String(), func(found string) string {
 		dot := strings.LastIndexByte(found, '.') + 1
 		return found[:dot] + strings.Repeat("z", len([]rune(found[dot:])))
+	})
+}
+
+var word = regexp.MustCompile(`[\pL\pN]+`)
+
+// words changes each word by itself. By chance, Helena could become Helema. Nobody would trust that,
+// so a word that kept more than half of its letters gets other ones.
+func words(s string, r *rand.Rand) string {
+	return word.ReplaceAllStringFunc(s, func(w string) string {
+		before := []rune(w)
+		after := make([]rune, len(before))
+		for range manyTries {
+			same := 0
+			for i, c := range before {
+				if after[i] = letter(c, r); after[i] == c {
+					same++
+				}
+			}
+			if len(before) < 4 || same <= len(before)/2 {
+				break
+			}
+		}
+		return string(after)
 	})
 }
 

@@ -90,6 +90,22 @@ func TestTwoValuesNeverBecomeTheSame(t *testing.T) {
 	}
 }
 
+func TestAWordKeepsLessThanHalfOfItself(t *testing.T) {
+	m := masker()
+	for i := range 50_000 {
+		out := m.Text("Helena " + strconv.Itoa(i))
+		same := 0
+		for at, c := range "Helena" {
+			if rune(out[at]) == c {
+				same++
+			}
+		}
+		if same > 3 {
+			t.Fatalf("Helena became %s", out)
+		}
+	}
+}
+
 func TestNumberFitsWhereTheOriginalDid(t *testing.T) {
 	m := masker()
 	for _, in := range []string{"32767", "-32768", "2147483647", "9223372036854775807", "7", "10", "12345678901"} {
