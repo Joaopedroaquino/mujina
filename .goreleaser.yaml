@@ -1,0 +1,38 @@
+# Builds what people download from the releases. It runs when a tag like v0.1.0 is pushed.
+version: 2
+
+builds:
+  - main: ./cmd/mujina
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X github.com/Joaopedroaquino/mujina/internal/cli.released={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  # The same names that "uname -s" and "uname -m" say, and no version, so that one command always
+  # finds the latest.
+  - name_template: >-
+      mujina_{{ title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Os "linux" }}aarch64
+      {{- else }}{{ .Arch }}{{ end }}
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [LICENSE, README.md, SECURITY.md]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  use: github
+  format: "{{ .SHA }} {{ .Message }}"
+  groups:
+    - { title: New, regexp: '^.*?feat(\(.+\))??!?:.+$', order: 0 }
+    - { title: Fixed, regexp: '^.*?fix(\(.+\))??!?:.+$', order: 1 }
+  filters:
+    exclude: ["^docs", "^test", "^chore", "^ci", "^refactor", "^Merge"]
