@@ -95,7 +95,7 @@ Um banco de 703 MB de uma companhia aérea vira 9 MB em cerca de 4 segundos, em 
 
 **A cópia não é anônima.** Os ids e as datas dos acontecimentos ficam, então quem vê a produção consegue descobrir quem é quem. O tamanho de um nome também fica. Ela serve para o seu notebook e para os seus testes. Não serve para publicar, e não é a anonimização de que a LGPD fala. O [SECURITY.md](SECURITY.md) diz exatamente o que fica.
 
-**Ele lê os nomes das colunas em português, inglês e espanhol.** Em outra língua, o texto que ele não conhece continua escondido, mas um salário que é um número pequeno, ou que se repete muito, fica legível. O relatório mostra, e uma linha no `mujina.rules` esconde.
+**Ele lê os nomes das colunas em português, inglês, espanhol e francês.** Em outra língua, o texto que ele não conhece continua escondido, mas um salário que é um número pequeno, ou que se repete muito, fica legível. O relatório mostra, e uma linha no `mujina.rules` esconde.
 
 ## Ajude
 

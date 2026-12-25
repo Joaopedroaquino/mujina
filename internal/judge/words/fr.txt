@@ -1,0 +1,56 @@
+# Mots figurant dans les noms de colonnes, en francais.
+# CONTRIBUTING.md explique chaque partie. Ecrire sans accents.
+
+[person]
+nom
+prenom
+nom de famille
+adresse
+courriel
+rue
+ville
+destinataire
+expediteur
+employe
+utilisateur
+commentaire
+
+[secret]
+salaire
+remuneration
+revenu
+date de naissance
+naissance
+mot de passe
+telephone
+code postal
+numero fiscal
+identifiant fiscal
+securite sociale
+numero de carte
+compte bancaire
+
+[label]
+statut
+etat
+categorie
+pays
+devise
+langue
+priorite
+niveau
+
+[value]
+paye
+payee
+annule
+annulee
+en attente
+expedie
+expediee
+rembourse
+remboursee
+approuve
+approuvee
+refuse
+refusee
