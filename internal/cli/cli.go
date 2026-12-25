@@ -41,7 +41,8 @@ type Env struct {
 // Terminal is the Env of a real terminal, or of a file when the output goes to one.
 func Terminal(out, err *os.File, getenv func(string) string) Env {
 	plain := getenv("NO_COLOR") != "" || getenv("TERM") == "dumb"
-	return Env{Out: out, Err: err, Getenv: getenv, Live: isTerminal(err) && !plain, Colour: isTerminal(out) && !plain}
+	forced := getenv("CLICOLOR_FORCE") != "" && getenv("CLICOLOR_FORCE") != "0"
+	return Env{Out: out, Err: err, Getenv: getenv, Live: isTerminal(err) && !plain, Colour: (isTerminal(out) || forced) && !plain}
 }
 
 func isTerminal(f *os.File) bool {

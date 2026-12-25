@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 260" width="690" height="260" role="img" aria-label="mujina, a badger in a kimono, with no eyes">
+<g transform="translate(-18 4) scale(.5)"><g fill="none" stroke="#ECEDEF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<path d="M204 338C142 354 98 398 82 486M308 338C370 354 414 398 430 486"/>
+<path d="M204 338C214 396 240 448 282 486M308 338C304 392 290 428 264 456"/>
+<path d="M150 426C146 444 144 466 144 486M362 426C366 444 368 466 368 486"/>
+</g>
+<g transform="translate(26 -48) scale(.9)"><path fill="#ECEDEF" fill-rule="evenodd" d="M256 96C300 96 332 104 356 122C362 96 384 82 406 88C432 96 438 126 424 150C418 160 410 167 402 171C424 214 416 268 376 306C342 338 322 366 306 392C292 414 276 422 256 422S220 414 206 392C190 366 170 338 136 306C96 268 88 214 110 171C102 167 94 160 88 150C74 126 80 96 106 88C128 82 150 96 156 122C180 104 212 96 256 96ZM202 124C224 176 236 250 232 344C230 356 218 356 213 345C196 300 152 280 142 232C134 190 160 146 202 124ZM310 124C288 176 276 250 280 344C282 356 294 356 299 345C316 300 360 280 370 232C378 190 352 146 310 124Z"/><path fill="#E8452C" d="M256 368C278 368 292 376 292 390C292 408 272 424 256 424S220 408 220 390C220 376 234 368 256 368Z"/></g></g>
+<g transform="translate(250 112) scale(.74)"><g fill="none" stroke="#ECEDEF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 100V28a28 28 0 0 1 56 0V100M56 28a28 28 0 0 1 56 0V100M152 0V62a38 38 0 0 0 76 0V0M278 0V110a26 26 0 0 1-26 26M320 0V100M362 100V38a38 38 0 0 1 76 0V100M554 100V38a38 38 0 0 0-76 0V62a38 38 0 0 0 76 0"/><g fill="#ECEDEF" stroke="none"><circle cx="278" cy="-34" r="11"/><circle cx="320" cy="-34" r="11"/></g></g></g>
+</svg>
