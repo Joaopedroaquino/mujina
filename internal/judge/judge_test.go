@@ -18,7 +18,7 @@ func TestColumns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	lines := bufio.NewScanner(f)
 	for n := 1; lines.Scan(); n++ {
@@ -157,8 +157,10 @@ func TestBothEndsOfAReferenceGetTheSame(t *testing.T) {
 func TestWhereARowIsStoredCannotChange(t *testing.T) {
 	for name, want := range map[string]mask.Action{"day": mask.Keep, "birth_date": mask.Undecided} {
 		events := &schema.Table{Name: "events", Columns: []schema.Column{{Name: "day", Family: schema.Day, Partition: true}}}
-		notes := &schema.Table{Name: "notes", Columns: []schema.Column{{Name: name, Family: schema.Day}},
-			References: []schema.Reference{{From: []int{0}, Table: events, To: []int{0}}}}
+		notes := &schema.Table{
+			Name: "notes", Columns: []schema.Column{{Name: name, Family: schema.Day}},
+			References: []schema.Reference{{From: []int{0}, Table: events, To: []int{0}}},
+		}
 		v, err := All(schema.New([]*schema.Table{notes, events}), nil)
 		if err != nil {
 			t.Fatal(err)

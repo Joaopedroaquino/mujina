@@ -105,7 +105,7 @@ func link(t *testing.T, address string) postgres.Link {
 	return l
 }
 
-func run(t *testing.T, from, to string, rows int, rules judge.Rules, replace bool) (*copier.Plan, *copier.Result, error) {
+func run(t *testing.T, from, to string, rows int, rules judge.Rules, replace bool) (*copier.Result, error) {
 	t.Helper()
 	ctx := t.Context()
 	src, err := postgres.OpenSource(ctx, link(t, from))
@@ -115,18 +115,17 @@ func run(t *testing.T, from, to string, rows int, rules judge.Rules, replace boo
 	defer func() { _ = src.Close(ctx) }()
 	plan, err := copier.Look(ctx, src, rules)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if err := plan.Verdicts.Undecided(plan.Database); err != nil {
-		return plan, nil, err
+		return nil, err
 	}
 	dst, err := postgres.CreateTarget(ctx, link(t, to), replace)
 	if err != nil {
-		return plan, nil, err
+		return nil, err
 	}
 	defer func() { _ = dst.Close(ctx) }()
-	result, err := copier.Copy(ctx, src, dst, plan, copier.Options{Rows: rows, Secret: []byte("test")})
-	return plan, result, err
+	return copier.Copy(ctx, src, dst, plan, copier.Options{Rows: rows, Secret: []byte("test")})
 }
 
 func TestTown(t *testing.T) {
@@ -134,11 +133,7 @@ func TestTown(t *testing.T) {
 	from, src := town(t)
 	to := database(t)
 
-	_, _, err := run(t, from, to, 100, nil, false)
-	if !errors.Is(err, judge.ErrUndecided) && err != nil {
-		t.Fatal(err)
-	}
-	_, result, err := run(t, from, to, 100, nil, true)
+	result, err := run(t, from, to, 100, nil, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,9 +155,9 @@ func TestTown(t *testing.T) {
 		if got := ask(t, dst, "SELECT count(*) - count(DISTINCT cpf) FROM people"); got[0] != "0" {
 			t.Errorf("%s documents became the same", got[0])
 		}
-		real := ask(t, src, "SELECT cpf FROM people")
+		before := ask(t, src, "SELECT cpf FROM people")
 		for _, cpf := range ask(t, dst, "SELECT cpf FROM people") {
-			if slices.Contains(real, cpf) {
+			if slices.Contains(before, cpf) {
 				t.Errorf("the document %s is somebody's", cpf)
 			}
 		}
@@ -249,7 +244,7 @@ func TestTheSameSecretMakesTheSameCopy(t *testing.T) {
 	var copies [2][]string
 	for i := range copies {
 		to := database(t)
-		if _, _, err := run(t, from, to, 50, nil, false); err != nil {
+		if _, err := run(t, from, to, 50, nil, false); err != nil {
 			t.Fatal(err)
 		}
 		copies[i] = ask(t, connect(t, to), all)
@@ -263,14 +258,14 @@ func TestSomebodyDecidesAboutAnUnknownType(t *testing.T) {
 	t.Parallel()
 	from, _ := town(t, "UPDATE odd SET tree = '<a/>'; ALTER TABLE odd ALTER tree SET NOT NULL")
 	to := database(t)
-	_, _, err := run(t, from, to, 10, nil, false)
+	_, err := run(t, from, to, 10, nil, false)
 	if !errors.Is(err, judge.ErrUndecided) || !strings.Contains(err.Error(), "--keep odd.tree") {
 		t.Fatalf("got %v", err)
 	}
 	if _, err := pgx.Connect(t.Context(), to); err == nil {
 		t.Error("a database was made before anybody decided")
 	}
-	if _, _, err := run(t, from, to, 10, judge.Rules{{Column: "odd.tree", Keep: true}}, false); err != nil {
+	if _, err := run(t, from, to, 10, judge.Rules{{Column: "odd.tree", Keep: true}}, false); err != nil {
 		t.Fatal(err)
 	}
 	if got := ask(t, connect(t, to), "SELECT tree FROM odd"); !slices.Equal(got, []string{"<a/>"}) {
@@ -284,7 +279,7 @@ func TestTargetIsNeverSomebodysDatabase(t *testing.T) {
 
 	// The worst mistake: the two addresses are the same.
 	for _, replace := range []bool{false, true} {
-		if _, _, err := run(t, from, from, 10, nil, replace); !errors.Is(err, postgres.ErrNotEmpty) {
+		if _, err := run(t, from, from, 10, nil, replace); !errors.Is(err, postgres.ErrNotEmpty) {
 			t.Errorf("replace %v: got %v", replace, err)
 		}
 	}
@@ -293,14 +288,14 @@ func TestTargetIsNeverSomebodysDatabase(t *testing.T) {
 	}
 
 	to := database(t)
-	if _, _, err := run(t, from, to, 10, nil, false); err != nil {
+	if _, err := run(t, from, to, 10, nil, false); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := run(t, from, to, 10, nil, false); !errors.Is(err, postgres.ErrNotEmpty) || !strings.Contains(err.Error(), "--replace") {
+	if _, err := run(t, from, to, 10, nil, false); !errors.Is(err, postgres.ErrNotEmpty) || !strings.Contains(err.Error(), "--replace") {
 		t.Errorf("a second copy got %v", err)
 	}
 	connect(t, to) // somebody is using the old copy
-	if _, _, err := run(t, from, to, 10, nil, true); err != nil {
+	if _, err := run(t, from, to, 10, nil, true); err != nil {
 		t.Errorf("replacing got %v", err)
 	}
 }

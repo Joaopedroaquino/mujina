@@ -87,7 +87,8 @@ func example() report {
 	users := &schema.Table{Space: "public", Name: "users", Rows: 1234567, Columns: []schema.Column{
 		{Name: "id", Type: "bigint"}, {Name: "email", Type: "text"}, {Name: "plan", Type: "text"}, {Name: "shape", Type: "geometry"},
 	}}
-	return report{from: "shop on db", to: "shop on localhost", took: 420 * time.Millisecond,
+	return report{
+		from: "shop on db", to: "shop on localhost", took: 420 * time.Millisecond,
 		plan: &copier.Plan{Database: &schema.Database{Tables: []*schema.Table{users}}, Verdicts: judge.Verdicts{users: {
 			{Action: mask.Keep, Reason: "it identifies a row, and not a person"},
 			{Action: mask.Shape, Reason: `the name says "email"`},
@@ -98,7 +99,8 @@ func example() report {
 			Tables:   []copier.TableResult{{Table: users, Rows: 1000, Hidden: 999, Same: 1}},
 			Problems: []schema.Problem{{Step: schema.Step{Kind: "CHECK", Name: "users x"}, Err: errors.New("hidden values do not respect it")}},
 			LeftOut:  []schema.Step{{Kind: "USER MAPPING", Name: "app", SQL: "password 'hunter2'"}},
-		}}
+		},
+	}
 }
 
 func TestReports(t *testing.T) {
