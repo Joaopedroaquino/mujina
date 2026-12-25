@@ -35,7 +35,7 @@ type Target interface {
 	Load(ctx context.Context, t *schema.Table, rows iter.Seq2[schema.Row, error]) error
 	// Finish builds what is better built when the rows are there.
 	Finish(ctx context.Context, d schema.Definition) ([]schema.Problem, error)
-	// Discard deletes what was made so far.
+	// Discard deletes what was made so far, or says why it did not.
 	Discard(ctx context.Context) error
 }
 
@@ -87,7 +87,11 @@ type TableResult struct {
 	Same int
 }
 
-// Copy makes the copy. When it returns an error there is no copy, not even half of one.
+// ErrHalf is when a copy failed and what was made could not be deleted.
+var ErrHalf = errors.New("half of the copy was left behind")
+
+// Copy makes the copy. When it returns an error there is no copy, not even half of one, or the error is
+// also ErrHalf.
 func Copy(ctx context.Context, src Source, dst Target, plan *Plan, o Options) (result *Result, err error) {
 	if err := plan.Verdicts.Undecided(plan.Database); err != nil {
 		return nil, err
@@ -105,7 +109,7 @@ func Copy(ctx context.Context, src Source, dst Target, plan *Plan, o Options) (r
 		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 		defer cancel()
 		if e := dst.Discard(ctx); e != nil {
-			err = errors.Join(err, fmt.Errorf("and the copy is there, not finished: %w", e))
+			err = fmt.Errorf("%w. %w: %w", err, ErrHalf, e)
 		}
 	}()
 

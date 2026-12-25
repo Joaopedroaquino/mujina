@@ -300,6 +300,27 @@ func TestTargetIsNeverSomebodysDatabase(t *testing.T) {
 	}
 }
 
+// Docker makes an empty database when it is asked to, so this is how many people start.
+func TestAnEmptyDatabaseCanBeTheTarget(t *testing.T) {
+	t.Parallel()
+	from, _ := town(t)
+	to := database(t)
+	do(t, connect(t, server(t)), "CREATE DATABASE "+link(t, to).Database())
+
+	dst, err := postgres.CreateTarget(t.Context(), link(t, to), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dst.Discard(t.Context()); err == nil {
+		t.Error("nobody was told that the database is still there")
+	}
+	for _, replace := range []bool{false, true} {
+		if _, err := run(t, from, to, 10, nil, replace); err != nil {
+			t.Errorf("replace %v: %v", replace, err)
+		}
+	}
+}
+
 func TestSourceCannotWrite(t *testing.T) {
 	t.Parallel()
 	from, conn := town(t)
