@@ -34,11 +34,11 @@ func (p paint) red(s string) string { return p.with("38;2;232;69;44", s) }
 
 func welcome(p paint) string {
 	return strings.Join([]string{
-		"     ▄▄▄ " + p.red("●"),
-		"   ▄█████▄",
-		"  ██▀   ▀██    " + p.bold("mujina") + " " + p.dim(version()),
-		"  ██     ██    " + tagline,
-		"   ▀▄▄▄▄▄▀",
+		"   ██▄▄   ▄▄██",
+		"   ▄█▀▀███▀▀█▄",
+		"   ▀█▄ ▀█▀ ▄█▀   " + p.bold("mujina") + " " + p.dim(version()),
+		"     █▄ █ ▄█     " + tagline,
+		"       " + p.red("▀█▀"),
 	}, "\n")
 }
 
