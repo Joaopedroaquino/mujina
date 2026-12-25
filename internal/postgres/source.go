@@ -11,7 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/mujinadb/mujina/internal/schema"
+	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
 // Source is a database that is only read. Everything is read in one transaction that cannot write,

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mujinadb/mujina/internal/schema"
+	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
 // memory is a database where each row says which rows it points to, by the position of the reference.

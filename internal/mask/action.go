@@ -5,7 +5,7 @@
 // column it is in. That is what keeps a customer's orders with the customer.
 package mask
 
-import "github.com/mujinadb/mujina/internal/schema"
+import "github.com/Joaopedroaquino/mujina/internal/schema"
 
 // Action is something that can be done to the values of a column.
 type Action string

@@ -11,9 +11,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/mujinadb/mujina/internal/copier"
-	"github.com/mujinadb/mujina/internal/judge"
-	"github.com/mujinadb/mujina/internal/postgres"
+	"github.com/Joaopedroaquino/mujina/internal/copier"
+	"github.com/Joaopedroaquino/mujina/internal/judge"
+	"github.com/Joaopedroaquino/mujina/internal/postgres"
 )
 
 // The exit codes. Scripts depend on them, so they do not change.

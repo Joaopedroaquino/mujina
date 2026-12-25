@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/mujinadb/mujina/internal/schema"
+	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
 // Rule is what a person said about one column.

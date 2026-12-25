@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/mujinadb/mujina/internal/cli"
+	"github.com/Joaopedroaquino/mujina/internal/cli"
 )
 
 func main() { os.Exit(run()) }

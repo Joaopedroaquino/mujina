@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mujinadb/mujina/internal/judge"
-	"github.com/mujinadb/mujina/internal/mask"
-	"github.com/mujinadb/mujina/internal/pick"
-	"github.com/mujinadb/mujina/internal/schema"
+	"github.com/Joaopedroaquino/mujina/internal/judge"
+	"github.com/Joaopedroaquino/mujina/internal/mask"
+	"github.com/Joaopedroaquino/mujina/internal/pick"
+	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
 // Source is the database that people use. Nothing here can change it.
