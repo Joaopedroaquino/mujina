@@ -23,6 +23,11 @@ type Verdict struct {
 	List []string
 	// Yours says that a rule decided, and not Mujina.
 	Yours bool
+
+	// named says that the name of the column is what makes it personal.
+	named bool
+	// placed says that the value cannot change, because it says where the row is stored.
+	placed bool
 }
 
 // Column judges one column by itself, with nothing said about it by anybody.
@@ -97,16 +102,15 @@ func sensitive(c *schema.Column, name []string) (Verdict, bool) {
 	if c.Partition {
 		return Verdict{Reason: reason + ", but it says where the row is stored"}, true
 	}
-	return hide(c, reason), true
+	v := hide(c, reason)
+	v.named = true
+	return v, true
 }
 
 // placed is about the columns that say in which partition a row goes. A row with another value could
 // have no place to go.
 func placed(c *schema.Column, _ []string) (Verdict, bool) {
-	if c.Partition {
-		return keep("it says where the row is stored")
-	}
-	return Verdict{}, false
+	return Verdict{Action: mask.Keep, Reason: "it says where the row is stored", placed: true}, c.Partition
 }
 
 func limited(c *schema.Column, _ []string) (Verdict, bool) {

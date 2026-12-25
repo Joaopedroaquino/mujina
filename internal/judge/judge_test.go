@@ -153,6 +153,22 @@ func TestBothEndsOfAReferenceGetTheSame(t *testing.T) {
 	}
 }
 
+// The day of an event says in which partition it is. A note about the event has the day too.
+func TestWhereARowIsStoredCannotChange(t *testing.T) {
+	for name, want := range map[string]mask.Action{"day": mask.Keep, "birth_date": mask.Undecided} {
+		events := &schema.Table{Name: "events", Columns: []schema.Column{{Name: "day", Family: schema.Day, Partition: true}}}
+		notes := &schema.Table{Name: "notes", Columns: []schema.Column{{Name: name, Family: schema.Day}},
+			References: []schema.Reference{{From: []int{0}, Table: events, To: []int{0}}}}
+		v, err := All(schema.New([]*schema.Table{notes, events}), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if a, b := v[events][0], v[notes][0]; a.Action != want || b.Action != want {
+			t.Errorf("%s: got %+v and %+v, want %q", name, a, b, want)
+		}
+	}
+}
+
 func TestSomebodyHasToDecide(t *testing.T) {
 	db, _, orders := shop()
 	v, err := All(db, nil)
