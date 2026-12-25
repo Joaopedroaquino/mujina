@@ -94,6 +94,7 @@ func (s *town) Rows(_ context.Context, t *schema.Table, rows []schema.Address) i
 type empty struct {
 	rows      map[string][]schema.Row
 	discarded bool
+	stuck     error
 }
 
 func (e *empty) Prepare(context.Context, schema.Definition) ([]schema.Problem, error) {
@@ -106,7 +107,7 @@ func (e *empty) Finish(context.Context, schema.Definition) ([]schema.Problem, er
 
 func (e *empty) Discard(ctx context.Context) error {
 	e.discarded = true
-	return ctx.Err()
+	return errors.Join(ctx.Err(), e.stuck)
 }
 
 func (e *empty) Load(_ context.Context, t *schema.Table, rows iter.Seq2[schema.Row, error]) error {
@@ -166,6 +167,10 @@ func TestAnErrorLeavesNoCopy(t *testing.T) {
 	cancel()
 	if _, err := Copy(ctx, src, dst, plan, Options{Rows: 5}); err == nil || err.Error() != "copying houses: context canceled" || !dst.discarded {
 		t.Errorf("got %v, discarded: %v", err, dst.discarded)
+	}
+	dst.stuck = errors.New("it was there before")
+	if _, err := Copy(ctx, src, dst, plan, Options{Rows: 5}); !errors.Is(err, ErrHalf) || !errors.Is(err, context.Canceled) {
+		t.Errorf("when it cannot be deleted: got %v", err)
 	}
 }
 

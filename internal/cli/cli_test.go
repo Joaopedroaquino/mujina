@@ -83,6 +83,17 @@ func TestAFailureSaysWhatHappenedToTheData(t *testing.T) {
 	}
 }
 
+func TestHalfOfACopyIsNotASecret(t *testing.T) {
+	c, err := parse([]string{"postgres://a/shop", "postgres://b/shop"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := explain(t.Context(), fmt.Errorf("the network is gone. %w", copier.ErrHalf), c)
+	if strings.Contains(got, "There is no copy") || !strings.Contains(got, "shop on b has half of a copy") {
+		t.Errorf("got %q", got)
+	}
+}
+
 func example() report {
 	users := &schema.Table{Space: "public", Name: "users", Rows: 1234567, Columns: []schema.Column{
 		{Name: "id", Type: "bigint"}, {Name: "email", Type: "text"}, {Name: "plan", Type: "text"}, {Name: "shape", Type: "geometry"},

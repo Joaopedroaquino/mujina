@@ -31,6 +31,10 @@ type check struct{ change, owner, name, definition string }
 // mark is written on the databases that Mujina makes. Only those are ever replaced.
 const mark = "Made by Mujina. It is a copy, and it can be replaced."
 
+func (l Link) marked() string {
+	return "COMMENT ON DATABASE " + name(l.Database()) + " IS '" + mark + "'"
+}
+
 // ErrNotEmpty is about a target with something in it.
 var ErrNotEmpty = errors.New("it is not empty")
 
@@ -57,6 +61,9 @@ func CreateTarget(ctx context.Context, l Link, replace bool) (*Target, error) {
 		return nil, fmt.Errorf("cannot look at %s: %w", l, reason(err))
 	}
 	if things == 0 {
+		// From now on everything in it is a copy, so it can be replaced like one. Without permission to
+		// mark it, the copy is still good.
+		_, _ = conn.Exec(ctx, l.marked())
 		return prepared(ctx, &Target{link: l, conn: conn, made: ours})
 	}
 	_ = conn.Close(ctx)
@@ -78,7 +85,7 @@ func create(ctx context.Context, l Link, statements ...string) (*Target, error) 
 		return nil, err
 	}
 	t := &Target{link: l, conn: conn, made: true}
-	if _, err := conn.Exec(ctx, "COMMENT ON DATABASE "+name(l.Database())+" IS '"+mark+"'"); err != nil {
+	if _, err := conn.Exec(ctx, l.marked()); err != nil {
 		return nil, errors.Join(fmt.Errorf("cannot mark %s: %w", l, reason(err)), t.Discard(ctx))
 	}
 	return prepared(ctx, t)
@@ -114,11 +121,12 @@ func prepared(ctx context.Context, t *Target) (*Target, error) {
 // Close ends the connection. The copy stays.
 func (t *Target) Close(ctx context.Context) error { return t.conn.Close(ctx) }
 
-// Discard deletes a copy that did not get to the end. A database that was there before is left.
+// Discard deletes a copy that did not get to the end. A database that was there before is not deleted,
+// and that is an error, because half of a copy stays in it.
 func (t *Target) Discard(ctx context.Context) error {
 	_ = t.conn.Close(ctx)
 	if !t.made {
-		return nil
+		return fmt.Errorf("%s was there before", t.link)
 	}
 	return t.link.elsewhere(ctx, "DROP DATABASE IF EXISTS "+name(t.link.Database())+" WITH (FORCE)")
 }

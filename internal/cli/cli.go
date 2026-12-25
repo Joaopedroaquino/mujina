@@ -172,10 +172,13 @@ func secret(env Env) []byte {
 func explain(ctx context.Context, err error, c *command) string {
 	what := err.Error()
 	if ctx.Err() != nil {
-		what = "stopped"
+		what = "Stopped"
 	}
 	if c.look {
 		return what + ".\nNothing was changed."
+	}
+	if errors.Is(err, copier.ErrHalf) {
+		return fmt.Sprintf("%s.\n%s has half of a copy. To delete it and start again, use --replace. %s was only read.", what, c.to, c.from)
 	}
 	return fmt.Sprintf("%s.\nThere is no copy. %s was only read.", what, c.from)
 }
