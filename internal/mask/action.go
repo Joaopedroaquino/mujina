@@ -59,10 +59,11 @@ func (a Action) Hides() bool {
 	return false
 }
 
-// Hiding is the action that hides a family of types. It is Undecided when there is none.
+// Hiding is the action that hides a family of types. It is Undecided when there is none: a made up
+// value of an enum is not one, and another true or false may be the same.
 func Hiding(f schema.Family) Action {
 	switch f {
-	case schema.Text, schema.Bool, schema.Enum:
+	case schema.Text:
 		return Shape
 	case schema.Small, schema.Number, schema.Position:
 		return Digits
@@ -78,7 +79,7 @@ func Hiding(f schema.Family) Action {
 		return Hardware
 	case schema.Binary, schema.Search:
 		return Empty
-	case schema.Clock, schema.Unknown:
+	case schema.Bool, schema.Enum, schema.Clock, schema.Unknown:
 	}
 	return Undecided
 }
