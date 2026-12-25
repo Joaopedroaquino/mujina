@@ -1,0 +1,115 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img alt="mujina, a badger in a kimono, with no eyes" src="docs/assets/logo-light.svg" width="420">
+  </picture>
+</p>
+
+<p align="center"><b>Looks like your users. Has no face.</b></p>
+
+<p align="center">A small copy of your Postgres, with nobody in it. <a href="README.pt-BR.md">Português</a></p>
+
+---
+
+You need real data to work, and you should not have it. So people copy production to a laptop, or work with ten rows that they made up.
+
+Mujina is one command, and there is nothing to configure:
+
+```bash
+mujina "$PRODUCTION_URL" postgres://postgres:postgres@localhost/shop
+```
+
+These are the same four customers, before and after:
+
+```
+  id   |      name       |              email               |      phone       | birth_date | plan
+-------+-----------------+----------------------------------+------------------+------------+------
+ 40000 | Caio Lima       | caio.lima40000@example.com       | +55 11 955416845 | 1963-07-01 | pro
+ 39999 | Caio Nunes      | caio.nunes39999@example.com      | +55 11 939822018 | 1986-12-14 | free
+ 39998 | Helena Rocha    | helena.rocha39998@example.com    | +55 11 975866830 | 1969-01-07 | free
+ 39997 | Marina Teixeira | marina.teixeira39997@example.com | +55 11 935515619 | 1958-03-29 | free
+
+  id   |      name       |              email               |      phone       | birth_date | plan
+-------+-----------------+----------------------------------+------------------+------------+------
+ 40000 | Viau Weka       | qaei.vasi32296@uqoqbma.zzz       | +23 13 508401413 | 1963-05-12 | pro
+ 39999 | Fieo Cixic      | jiia.fubal88557@oduvcfu.zzz      | +74 35 528353372 | 1987-02-01 | free
+ 39998 | Howole Hunhe    | diyesa.lujqi97688@ozulwla.zzz    | +52 01 305365426 | 1968-12-05 | free
+ 39997 | Liseva Diahoima | jilopo.maumuita56860@ututlki.zzz | +43 16 797918380 | 1958-03-23 | free
+```
+
+Their orders are still theirs. The tables, the indexes and the constraints are the same. The 64 MB became 9.
+
+**What Mujina does not recognise as harmless, it hides.** Other tools ask you to list what is personal, and the column that you forget is the one that leaks. Here, a column that you forget is a dull one.
+
+## Try it without a database
+
+With Docker and Go, this copies a made up shop and shows both sides:
+
+```bash
+git clone https://github.com/mujinadb/mujina && cd mujina && make demo
+```
+
+## Install
+
+```bash
+go install github.com/mujinadb/mujina/cmd/mujina@latest
+```
+
+It also needs `pg_dump`, of the version of your server or newer. When there is none, it uses the one in Docker. The tests run on Postgres 14, 16 and 18.
+
+## See before you copy
+
+```bash
+mujina look "$PRODUCTION_URL"
+```
+
+It says what would happen to each column, and why. It changes nothing. After a copy, the report has what is still readable, because that is what you have to check:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-dark.svg">
+  <img alt="The report of a copy: 11,375 values hidden, and the columns that are still readable, with a reason for each" src="docs/assets/report-light.svg" width="826">
+</picture>
+
+If you do not agree with a column, say so. Write it down in `mujina.rules`, and the whole team agrees with you:
+
+```
+keep orders.notes      # only the kitchen writes here
+hide products.sku      # it has the name of the supplier in it
+```
+
+## How it works
+
+1. **It reads, in one transaction that cannot write.** The copy is of a single moment. Nobody has to stop working.
+2. **It decides about each column**, from the name, the type, the keys and a look at the values. The questions are in order, and the last answer is always to hide.
+3. **It takes the last 1,000 rows of each table, and every row that they point to.** Nothing points to a row that was left behind.
+4. **It changes each value into another one of the same shape.** The same value always becomes the same one, in every table, so what goes together stays together. E-mails end in `.zzz`, which does not exist, so a test never writes to a stranger.
+5. **It builds the new database**, with the keys, the indexes and the triggers.
+
+A 703 MB database of an airline becomes 9 MB in about 4 seconds, on a laptop.
+
+## It cannot hurt production
+
+- Every read happens in a read-only transaction, and it gives up on a lock after 5 seconds.
+- The copy only goes to a database that does not exist, or that is empty. If you swap the two addresses by mistake, it stops.
+- `--replace` only deletes a database that Mujina made.
+- When something fails, there is no half of a copy. If it cannot be deleted, Mujina says so.
+
+## What it does not do
+
+**The copy is not anonymous.** Ids and dates of events stay, so whoever can see production can find who is who. The length of a name stays too. It is good for your laptop and for your tests. It is not good to publish. [SECURITY.md](SECURITY.md) says exactly what stays.
+
+It copies Postgres, and only Postgres, for now. If you want to write how each column changes, or to back up a whole database, [Greenmask](https://github.com/GreenmaskIO/greenmask) does much more.
+
+## For scripts and agents
+
+`--json` writes the report for a program to read, and `mujina look --json` does it without copying anything. No value from your database is ever in it. The exit code is 0 when the copy is made, 1 when it is not, 2 when the command is wrong, and 3 when the copy is made and something of the schema is not in it.
+
+## Help
+
+The best help is a column that Mujina got wrong. [One line in a file](internal/judge/testdata/columns.txt) is enough, and nobody else has to find it again. [CONTRIBUTING.md](CONTRIBUTING.md) says how, and [AGENTS.md](AGENTS.md) says the same to whoever writes code with an agent.
+
+## The name
+
+A _mujina_ is a Japanese badger. In a story that Lafcadio Hearn wrote down in 1904, it takes the shape of a person, well dressed, with everything in place but the face.
+
+[Apache 2.0](LICENSE)
