@@ -1,0 +1,67 @@
+version: "2"
+
+linters:
+  enable:
+    - bodyclose
+    - copyloopvar
+    - depguard
+    - errorlint
+    - exhaustive
+    - gocritic
+    - gosec
+    - intrange
+    - modernize
+    - nilerr
+    - noctx
+    - perfsprint
+    - revive
+    - unconvert
+    - unparam
+    - usestdlibvars
+  settings:
+    depguard:
+      rules:
+        # These packages only calculate. That is why they are easy to test, and why a mistake in them
+        # cannot reach a database. See docs/architecture.md.
+        pure:
+          files:
+            - "**/internal/schema/*.go"
+            - "**/internal/mask/*.go"
+            - "**/internal/judge/*.go"
+            - "**/internal/pick/*.go"
+            - "!$test"
+          deny:
+            - pkg: net/http
+              desc: this package only calculates
+            - pkg: os
+              desc: this package only calculates
+            - pkg: database/sql
+              desc: this package only calculates
+            - pkg: github.com/jackc/pgx/v5
+              desc: this package only calculates
+            - pkg: github.com/mujinadb/mujina/internal/postgres
+              desc: this package does not know which database it is
+        copier:
+          files:
+            - "**/internal/copier/*.go"
+          deny:
+            - pkg: github.com/mujinadb/mujina/internal/postgres
+              desc: it only knows the interfaces Source and Target
+    exhaustive:
+      # Only where a new value must not be forgotten. Those have a comment: exhaustive:enforce
+      explicit-exhaustive-switch: true
+    gosec:
+      excludes:
+        - G101 # the passwords are in tests, and are not real
+        - G115 # every number here comes from a range that fits
+        - G204 # it runs pg_dump and docker, and nothing that came from a database
+        - G404 # the dice come from ChaCha8 with a secret, and repeat on purpose
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/mujinadb/mujina
