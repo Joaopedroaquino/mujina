@@ -215,7 +215,7 @@ func TestAll(t *testing.T) {
 	}
 	code, out, problems := mujina(t, at(name), at(name+"_copy"), "--rows", "10", "--json")
 	var data reportData
-	if err := json.Unmarshal([]byte(out), &data); err != nil || code != Done || data.Tables[0].Rows != 10 || data.Tables[0].Hidden != 20 {
+	if err := json.Unmarshal([]byte(out), &data); err != nil || code != Done || data.Tables[0].Rows != 10 || data.Tables[0].Hidden != 20 || strings.Contains(problems, "uses the one in Docker") {
 		t.Errorf("copy: got %d, %q, %q, %v", code, out, problems, err)
 	}
 	if code, _, problems := mujina(t, at(name), at(name+"_copy")); code != Failed || !strings.Contains(problems, "--replace") {
@@ -223,5 +223,20 @@ func TestAll(t *testing.T) {
 	}
 	if code, out, problems := mujina(t, at(name), at(name+"_copy"), "--replace", "--rows", "0"); code != Done || !strings.Contains(out, "0 rows in 1 table") {
 		t.Errorf("only the structure: got %d, %q, %q", code, out, problems)
+	}
+}
+
+func TestDumpNoticeIsForPeople(t *testing.T) {
+	const want = "There is no pg_dump 16 or newer here, so this uses the one in Docker. It is slower.\n"
+	for _, json := range []bool{false, true} {
+		var out bytes.Buffer
+		cleared := false
+		dumpNotice(&out, func() { cleared = true }, json, 16)
+		if !json && (out.String() != want || !cleared) {
+			t.Errorf("text notice: got %q, cleared=%v", out.String(), cleared)
+		}
+		if json && (out.Len() != 0 || cleared) {
+			t.Errorf("JSON mode: got %q, cleared=%v", out.String(), cleared)
+		}
 	}
 }
