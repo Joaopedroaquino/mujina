@@ -9,6 +9,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/Joaopedroaquino/mujina/internal/copier"
@@ -170,7 +171,7 @@ func secret(env Env) []byte {
 // explain says what happened to each database, because that is the first thing that anybody wants to
 // know.
 func explain(ctx context.Context, err error, c *command) string {
-	what := err.Error()
+	what := strings.TrimRight(err.Error(), ".") // the messages of Windows already end with one
 	if ctx.Err() != nil {
 		what = "Stopped"
 	}
