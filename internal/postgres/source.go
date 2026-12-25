@@ -24,6 +24,10 @@ type Source struct {
 	major   int
 	// parts has the name of each table that has rows, by the number that Postgres gave it.
 	parts map[uint32]string
+
+	// DockerDump is told the server major version when Definition uses Docker for pg_dump.
+	// It may be nil.
+	DockerDump func(major int)
 }
 
 // settings make both sides write and read values in the same way.

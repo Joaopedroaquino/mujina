@@ -98,6 +98,9 @@ func (c *command) run(ctx context.Context, env Env, paint paint) (int, error) {
 		return Failed, err
 	}
 	defer func() { _ = src.Close(context.WithoutCancel(ctx)) }()
+	src.DockerDump = func(major int) {
+		dumpNotice(env.Err, quiet, c.json, major)
+	}
 	doing("looking at the tables")
 	plan, err := copier.Look(ctx, src, rules)
 	if err != nil {
@@ -139,6 +142,14 @@ func (c *command) run(ctx context.Context, env Env, paint paint) (int, error) {
 		return Incomplete, nil
 	}
 	return Done, nil
+}
+
+// dumpNotice is a line for people, not a progress update or part of a report.
+func dumpNotice(w io.Writer, quiet func(), json bool, major int) {
+	if !json {
+		quiet()
+		_, _ = fmt.Fprintf(w, "There is no pg_dump %d or newer here, so this uses the one in Docker. It is slower.\n", major)
+	}
 }
 
 func (c *command) readRules() (rules judge.Rules, file string, err error) {

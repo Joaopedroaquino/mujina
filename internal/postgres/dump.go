@@ -23,9 +23,12 @@ import (
 // Definition asks pg_dump how to build the database. It has done this for decades, and knows more
 // about Postgres than Mujina ever will.
 func (s *Source) Definition(ctx context.Context) (schema.Definition, error) {
-	run, err := findDump(ctx, s.major)
+	run, docker, err := findDump(ctx, s.major, dumpPaths())
 	if err != nil {
 		return schema.Definition{}, err
+	}
+	if docker && s.DockerDump != nil {
+		s.DockerDump(s.major)
 	}
 	var before, after string
 	var errs [2]error
@@ -106,9 +109,9 @@ type dumper func(ctx context.Context, l Link, section string) (string, error)
 
 // findDump looks for a pg_dump that can read a server of this version, and for Docker when there is
 // none. A pg_dump older than the server refuses to work.
-func findDump(ctx context.Context, major int) (dumper, error) {
+func findDump(ctx context.Context, major int, paths []string) (dumper, bool, error) {
 	best, path := 0, ""
-	for _, p := range dumpPaths() {
+	for _, p := range paths {
 		out, err := exec.CommandContext(ctx, p, "--version").Output()
 		if err != nil {
 			continue
@@ -121,12 +124,12 @@ func findDump(ctx context.Context, major int) (dumper, error) {
 	if path != "" {
 		return func(ctx context.Context, l Link, section string) (string, error) {
 			return dump(ctx, l, l.url.String(), section, path)
-		}, nil
+		}, false, nil
 	}
 	if docker, err := exec.LookPath("docker"); err == nil && exec.CommandContext(ctx, docker, "info").Run() == nil {
-		return inDocker(ctx, docker, major), nil
+		return inDocker(ctx, docker, major), true, nil
 	}
-	return nil, fmt.Errorf("the source is Postgres %d, and there is no pg_dump %d or newer here. Install it, or start Docker", major, major)
+	return nil, false, fmt.Errorf("the source is Postgres %d, and there is no pg_dump %d or newer here. Install it, or start Docker", major, major)
 }
 
 func dumpPaths() []string {
