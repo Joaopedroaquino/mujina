@@ -51,6 +51,7 @@ const ShortLength = 5
 
 // Hides says that nothing of the original value is left to be read.
 func (a Action) Hides() bool {
+	//exhaustive:enforce
 	switch a {
 	case Shape, Digits, Shift, Leaves, Identifier, Network, Hardware, Empty, Null:
 		return true
@@ -62,6 +63,7 @@ func (a Action) Hides() bool {
 // Hiding is the action that hides a family of types. It is Undecided when there is none: a made up
 // value of an enum is not one, and another true or false may be the same.
 func Hiding(f schema.Family) Action {
+	//exhaustive:enforce
 	switch f {
 	case schema.Text:
 		return Shape

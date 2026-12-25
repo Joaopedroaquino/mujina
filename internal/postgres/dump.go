@@ -167,10 +167,11 @@ func inDocker(ctx context.Context, docker string, major int) dumper {
 }
 
 func dump(ctx context.Context, l Link, address, section string, command ...string) (string, error) {
-	args := append(command[1:len(command):len(command)],
-		"--schema-only", "--section="+section, "--encoding=UTF8", "--lock-wait-timeout=5000",
+	args := slices.Concat(command[1:], []string{
+		"--schema-only", "--section=" + section, "--encoding=UTF8", "--lock-wait-timeout=5000",
 		"--no-owner", "--no-privileges", "--no-tablespaces", "--no-security-labels", "--no-publications", "--no-subscriptions",
-		"--dbname="+address)
+		"--dbname=" + address,
+	})
 	cmd := exec.CommandContext(ctx, command[0], args...)
 	cmd.Env = os.Environ()
 	if l.password != "" {

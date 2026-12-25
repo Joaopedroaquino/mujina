@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"iter"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -27,7 +28,8 @@ func newTown() *town {
 	people := &schema.Table{Name: "people", Primary: []int{0}, Columns: []schema.Column{
 		{Name: "email", Family: schema.Text},
 		{Name: "initials", Family: schema.Text, Generated: true},
-		{Name: "born", Family: schema.Day}, {Name: "married", Family: schema.Day},
+		{Name: "born", Family: schema.Day},
+		{Name: "married", Family: schema.Day},
 		{Name: "house", Family: schema.Small},
 		{Name: "shape", Type: "geometry", Family: schema.Unknown, Nullable: true},
 	}, References: []schema.Reference{{From: []int{4}, Table: houses, To: []int{0}}}}
@@ -53,7 +55,7 @@ func (s *town) Definition(context.Context) (schema.Definition, error) {
 
 func (s *town) Newest(_ context.Context, t *schema.Table, n int) (all []schema.Address, _ error) {
 	for i := range min(n, len(s.rows[t])) {
-		all = append(all, schema.Address(fmt.Sprint(i)))
+		all = append(all, schema.Address(strconv.Itoa(i)))
 	}
 	return all, nil
 }
@@ -68,7 +70,7 @@ func (s *town) Parents(_ context.Context, t *schema.Table, _ schema.Reference, r
 	for _, a := range rows {
 		for i, house := range s.rows[s.houses] {
 			if house[0] == s.at(t, a)[3] {
-				all = append(all, schema.Address(fmt.Sprint(i)))
+				all = append(all, schema.Address(strconv.Itoa(i)))
 			}
 		}
 	}
@@ -97,6 +99,7 @@ type empty struct {
 func (e *empty) Prepare(context.Context, schema.Definition) ([]schema.Problem, error) {
 	return nil, nil
 }
+
 func (e *empty) Finish(context.Context, schema.Definition) ([]schema.Problem, error) {
 	return []schema.Problem{{Step: schema.Step{Kind: "INDEX", Name: "x"}, Err: errors.New("no")}}, nil
 }

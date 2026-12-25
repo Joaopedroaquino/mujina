@@ -154,11 +154,15 @@ func (s *Source) from(t *schema.Table) string {
 
 // Newest implements pick.Source.
 func (s *Source) Newest(ctx context.Context, t *schema.Table, n int) ([]schema.Address, error) {
-	order := ""
+	last := make([]string, len(t.Primary))
 	for i, at := range t.Primary {
-		order += []string{" ORDER BY ", ", "}[min(i, 1)] + name(t.Columns[at].Name) + " DESC"
+		last[i] = name(t.Columns[at].Name) + " DESC"
 	}
-	return s.addresses(ctx, fmt.Sprintf("SELECT tableoid::text || ctid::text FROM %s%s LIMIT %d", s.from(t), order, n))
+	sql := "SELECT tableoid::text || ctid::text FROM " + s.from(t)
+	if len(last) > 0 {
+		sql += " ORDER BY " + strings.Join(last, ", ")
+	}
+	return s.addresses(ctx, fmt.Sprintf("%s LIMIT %d", sql, n))
 }
 
 // Parents implements pick.Source.

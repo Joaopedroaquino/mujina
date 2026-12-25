@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"math/rand/v2"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -54,6 +55,7 @@ func (m *Masker) Column(c *schema.Column, a Action, list []string) (Func, error)
 }
 
 func (m *Masker) element(f schema.Family, a Action, list []string) (func(s, seed string) string, error) {
+	//exhaustive:enforce
 	switch a {
 	case Keep, Null:
 		return func(s, _ string) string { return s }, nil
@@ -116,16 +118,16 @@ const (
 	manyTries = 200
 )
 
-// once hides a value with make, and tries again when the result is the value itself or belongs to
+// once hides a value with roll, and tries again when the result is the value itself or belongs to
 // another value. Upper and lower case count as the same, because an index may think so.
-func (m *Masker) once(kind, s string, make func(r *rand.Rand) string) string {
+func (m *Masker) once(kind, s string, roll func(r *rand.Rand) string) string {
 	low := strings.ToLower(s)
 	if len(s) > longText {
-		return make(m.dice(kind, low, "0"))
+		return roll(m.dice(kind, low, "0"))
 	}
 	name := kind + ":" + low
 	for try := m.tries[name]; ; try++ {
-		out := make(m.dice(kind, low, fmt.Sprint(try)))
+		out := roll(m.dice(kind, low, strconv.Itoa(try)))
 		result := kind + ":" + strings.ToLower(out)
 		owner, found := m.taken[result]
 		free := !found || owner == low
