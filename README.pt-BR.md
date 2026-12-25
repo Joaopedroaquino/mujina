@@ -7,9 +7,21 @@
 
 <p align="center"><b>Parece com seus usuários. Não tem rosto.</b></p>
 
-<p align="center">Uma cópia pequena do seu Postgres, sem ninguém dentro. <a href="README.md">English</a></p>
+<p align="center">Uma cópia pequena e mascarada do seu PostgreSQL, para desenvolvimento, testes e homologação.<br><a href="README.md">English</a></p>
 
----
+<p align="center">
+  <a href="https://github.com/Joaopedroaquino/mujina/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Joaopedroaquino/mujina/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/Joaopedroaquino/mujina/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Joaopedroaquino/mujina?color=E8452C"></a>
+  <a href="https://pkg.go.dev/github.com/Joaopedroaquino/mujina"><img alt="Go reference" src="https://pkg.go.dev/badge/github.com/Joaopedroaquino/mujina.svg"></a>
+  <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-15171B"></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-dark.svg">
+    <img alt="Os últimos clientes de uma loja, um comando do mujina, e os mesmos clientes na cópia, com outros nomes, e-mails e telefones" src="docs/assets/demo-light.svg" width="826">
+  </picture>
+</p>
 
 Você precisa de dados reais para trabalhar, e não deveria ter acesso a eles. Então as pessoas copiam a produção para o notebook, ou trabalham com dez linhas inventadas.
 
@@ -19,19 +31,7 @@ O Mujina é um comando, e não há nada para configurar:
 mujina "$PRODUCTION_URL" postgres://postgres:postgres@localhost/loja
 ```
 
-Estes são os mesmos clientes, antes e depois:
-
-```
-  id   |      name       |              email               |      phone       | birth_date | plan
--------+-----------------+----------------------------------+------------------+------------+------
- 40000 | Caio Lima       | caio.lima40000@example.com       | +55 11 955416845 | 1963-07-01 | pro
- 39997 | Marina Teixeira | marina.teixeira39997@example.com | +55 11 935515619 | 1958-03-29 | free
-
- 40000 | Viau Weka       | qaei.vasi32296@uqoqbma.zzz       | +23 13 508401413 | 1963-05-12 | pro
- 39997 | Liseva Diahoima | jilopo.maumuita56860@ututlki.zzz | +43 16 797918380 | 1958-03-23 | free
-```
-
-Os pedidos continuam sendo deles. As tabelas, os índices e as restrições são os mesmos. Os 64 MB viraram 9.
+Cada nome, e-mail e telefone vira outro com a mesma forma. Os pedidos continuam sendo dos mesmos clientes. As tabelas, os índices e as restrições são os mesmos. Na imagem, 64 MB viraram 9.
 
 **O que o Mujina não reconhece como inofensivo, ele esconde.** Outras ferramentas pedem a lista do que é pessoal, e a coluna que você esquece é a que vaza. Aqui, a coluna esquecida só fica sem graça.
 
@@ -44,6 +44,14 @@ git clone https://github.com/Joaopedroaquino/mujina && cd mujina && make demo
 ```
 
 ## Instalação
+
+No macOS e no Linux, isto deixa o `mujina` mais novo na pasta atual:
+
+```bash
+curl -L "https://github.com/Joaopedroaquino/mujina/releases/latest/download/mujina_$(uname -s)_$(uname -m).tar.gz" | tar xz mujina
+```
+
+Para Windows, baixe das [versões](https://github.com/Joaopedroaquino/mujina/releases/latest). Com Go:
 
 ```bash
 go install github.com/Joaopedroaquino/mujina/cmd/mujina@latest
