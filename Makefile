@@ -25,6 +25,8 @@ build:
 demo:
 	scripts/demo.sh
 
-# Draws docs/assets again, with a real report of the demo.
+# Draws docs/assets again, with what the demo really said.
 images:
-	CLICOLOR_FORCE=1 scripts/demo.sh --report | go run ./tools/brand
+	mkdir -p dist/demo
+	scripts/demo.sh --save dist/demo
+	go run ./tools/brand dist/demo
