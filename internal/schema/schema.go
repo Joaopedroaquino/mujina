@@ -34,6 +34,17 @@ func (t *Table) String() string {
 	return t.Space + "." + t.Name
 }
 
+// Written goes through the columns that a copy writes. The database computes the others.
+func (t *Table) Written() iter.Seq2[int, *Column] {
+	return func(yield func(int, *Column) bool) {
+		for i := range t.Columns {
+			if c := &t.Columns[i]; !c.Generated && !yield(i, c) {
+				return
+			}
+		}
+	}
+}
+
 // Reference is a foreign key. From[i] in this table points to To[i] in the other one.
 type Reference struct {
 	From  []int
@@ -151,7 +162,7 @@ type Value struct {
 	Valid bool
 }
 
-// Row has one value for each column that can be written, in order.
+// Row has one value for each column that is written, in the order of Table.Written.
 type Row []Value
 
 // Address says where a row is. Only the database that gave it knows how to read it.
@@ -163,13 +174,16 @@ type Definition struct {
 	Before []Step
 	// After is run when the rows are in: keys, indexes, references, triggers.
 	After []Step
+	// LeftOut is never run. It would connect the copy to other servers.
+	LeftOut []Step
 }
 
 // Step makes one thing of the definition.
 type Step struct {
 	Kind string
 	Name string
-	SQL  string
+	// SQL can have a password in it. Show the kind and the name instead.
+	SQL string
 }
 
 // Problem is a step that did not work, in a copy that was made anyway.
