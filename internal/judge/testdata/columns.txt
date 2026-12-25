@@ -1,0 +1,115 @@
+# Columns that people have, and what must happen to each one.
+#
+# This is the easiest way to make Mujina better. When it gets a column wrong, write the column here,
+# run "make test" to see it fail, and then change a word in ../words or a question in ../judge.go.
+#
+#   verdict   keep, hide, or stop when somebody has to decide
+#   column    table.column, as it is in the real database
+#   type      a family from internal/schema, with "key", "unique", "linked", "null" or "partition"
+#   values    none        nobody looked, or the table is empty
+#             many        almost every row has another one
+#             few: a, b   these ones, many times each
+#             short       many, with up to 5 characters
+#
+# Never write real data here. Make up the values.
+
+# verdict | column                          | type             | values
+
+# Who somebody is.
+hide      | users.email                     | text             | many
+hide      | users.email                     | text unique      | many
+hide      | users.first_name                | text             | few: Ana, Rui, Eva
+hide      | users.FullName                  | text             | many
+hide      | clientes.nome                   | text             | many
+hide      | clientes.nome                   | text key         | short
+hide      | clientes.dtnasc                 | day              | many
+hide      | clientes.data_nascimento        | moment           | many
+hide      | clientes.razao_social           | text             | many
+hide      | usuarios.correo_electronico     | text             | many
+hide      | usuarios.fecha_nacimiento       | day              | many
+hide      | people.birth_date               | day              | many
+hide      | people.dob                      | moment           | many
+hide      | people.age                      | small            | many
+hide      | people.id_number                | text             | many
+
+# A person who shows up a lot is not a group.
+hide      | orders.assigned_to              | text             | few: Ana Souza, Rui Lima
+hide      | pedidos.vendedor                | text             | few: ana, rui
+hide      | orders.taken_by                 | text             | few: ana, rui
+hide      | orders.created_by               | text             | few: ana, new
+hide      | orders.type                     | text             | few: ana@acme.com, rui@acme.com
+hide      | orders.channel                  | text             | few: 11987654321, 11987654322
+
+# Documents, phones and money, whatever the type.
+hide      | clientes.cpf                    | text             | many
+hide      | clientes.cpf                    | number key       | many
+hide      | clientes.CPF_CNPJ               | number           | many
+hide      | clientes.telefone               | number           | many
+hide      | clientes.cep                    | small            | many
+hide      | clientes.renda_mensal           | number           | few: 1000, 2000
+hide      | companies.tax_id                | number           | many
+hide      | companies.national_id           | small            | many
+hide      | employees.salary                | small            | many
+hide      | employees.salary                | number           | many
+hide      | cards.pin                       | small            | many
+hide      | accounts.balance                | number           | many
+hide      | orders.total                    | number           | many
+
+# Secrets.
+hide      | users.password                  | text             | few: secret1
+hide      | users.password_hash             | text             | many
+hide      | users.reset_token               | uuid             | many
+hide      | users.reset_token               | uuid unique      | many
+hide      | sessions.session_id             | uuid key         | many
+hide      | integrations.apiKey             | text             | many
+
+# Where somebody is.
+hide      | trips.latitude                  | number           | many
+hide      | trips.lat                       | small            | many
+hide      | trips.pickup                    | position         | many
+hide      | logs.client                     | network          | many
+hide      | devices.mac                     | hardware         | many
+
+# What somebody wrote.
+hide      | reviews.body                    | text             | many
+hide      | orders.notes                    | text             | few: call before, leave at the door
+hide      | events.payload                  | json             | many
+hide      | files.content                   | binary           | many
+hide      | articles.words                  | search           | many
+
+# Nobody looked, so nobody knows.
+hide      | orders.status                   | text             | none
+hide      | things.x                        | text             | few: ana, rui
+hide      | things.x                        | number           | many
+hide      | things.mystery                  | unknown null     | many
+stop      | things.mystery                  | unknown          | many
+stop      | people.birth_date               | day partition    | many
+
+# What identifies a row.
+keep      | users.id                        | number key       | many
+keep      | users.id                        | uuid key         | many
+keep      | orders.user_id                  | number           | many
+keep      | orders.user_id                  | uuid             | many
+keep      | pedidos.id_cliente              | number           | many
+keep      | contacts.phone_id               | small linked     | many
+keep      | contacts.id_telefone            | small linked     | many
+
+# Groups.
+keep      | orders.status                   | text             | few: paid, sent, lost
+keep      | orders.payment_status           | text             | few: PAID, IN_REVIEW
+keep      | orders.fulfillment              | text             | few: pending, on the way
+keep      | pedidos.situacao                | text             | few: Pago, Em aberto
+keep      | pedidos.andamento               | text             | few: pendente, entregue
+keep      | pedidos.estado                  | text             | few: pagado, enviado
+keep      | products.tax_rate               | number           | few: 0.05, 0.12
+keep      | airports.code                   | text key         | short
+keep      | countries.iso2                  | text key         | short
+
+# What cannot say who somebody is.
+keep      | users.is_active                 | bool             | many
+keep      | users.plan                      | enum             | many
+keep      | users.created_at                | moment           | many
+keep      | shops.opens_at                  | clock            | many
+keep      | order_items.quantity            | small            | many
+keep      | itens.quantidade                | small            | many
+keep      | events.day                      | day partition    | many
