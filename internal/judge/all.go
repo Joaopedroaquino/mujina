@@ -3,6 +3,7 @@ package judge
 import (
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/mujinadb/mujina/internal/mask"
 	"github.com/mujinadb/mujina/internal/schema"
@@ -118,6 +119,14 @@ func together(group []place, all Verdicts, said map[place]Rule) (func(place) Ver
 		}
 	}
 	winner := all[most.table][most.column]
+	if at := slices.IndexFunc(group, func(p place) bool { return all[p.table][p.column].placed }); at >= 0 {
+		if winner.named {
+			reason := fmt.Sprintf("%s, but it goes with %s, which says where the row is stored", winner.Reason, group[at])
+			return func(place) Verdict { return Verdict{Reason: reason} }, nil
+		}
+		most = group[at]
+		winner = all[most.table][most.column]
+	}
 	if winner.Action == mask.Listed {
 		winner.List = nil
 		for _, at := range group {
@@ -139,8 +148,10 @@ func together(group []place, all Verdicts, said map[place]Rule) (func(place) Ver
 func strength(v Verdict) int {
 	switch {
 	case v.Action == mask.Undecided:
-		return 5
+		return 6
 	case v.Action == mask.Null:
+		return 5
+	case v.Action.Hides() && v.named:
 		return 4
 	case v.Action.Hides():
 		return 3
