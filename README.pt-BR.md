@@ -40,13 +40,13 @@ Os pedidos continuam sendo deles. As tabelas, os índices e as restrições são
 Com Docker e Go, isto copia uma loja inventada e mostra os dois lados:
 
 ```bash
-git clone https://github.com/mujinadb/mujina && cd mujina && make demo
+git clone https://github.com/Joaopedroaquino/mujina && cd mujina && make demo
 ```
 
 ## Instalação
 
 ```bash
-go install github.com/mujinadb/mujina/cmd/mujina@latest
+go install github.com/Joaopedroaquino/mujina/cmd/mujina@latest
 ```
 
 Ele também precisa do `pg_dump`, da versão do seu servidor ou mais novo. Quando não há nenhum, usa o do Docker. Os testes rodam no Postgres 14, 16 e 18.

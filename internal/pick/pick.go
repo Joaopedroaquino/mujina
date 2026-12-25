@@ -11,7 +11,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/mujinadb/mujina/internal/schema"
+	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
 // Source answers what has to be asked to a database.

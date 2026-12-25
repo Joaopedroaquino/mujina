@@ -9,7 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/mujinadb/mujina/internal/schema"
+	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
 // families says how each type is treated. A type that is not here is hidden by leaving it out, or

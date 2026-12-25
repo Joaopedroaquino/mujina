@@ -10,8 +10,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/mujinadb/mujina/internal/mask"
-	"github.com/mujinadb/mujina/internal/schema"
+	"github.com/Joaopedroaquino/mujina/internal/mask"
+	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
 // Verdict is what happens to a column, and why.

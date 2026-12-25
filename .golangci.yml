@@ -39,13 +39,13 @@ linters:
               desc: this package only calculates
             - pkg: github.com/jackc/pgx/v5
               desc: this package only calculates
-            - pkg: github.com/mujinadb/mujina/internal/postgres
+            - pkg: github.com/Joaopedroaquino/mujina/internal/postgres
               desc: this package does not know which database it is
         copier:
           files:
             - "**/internal/copier/*.go"
           deny:
-            - pkg: github.com/mujinadb/mujina/internal/postgres
+            - pkg: github.com/Joaopedroaquino/mujina/internal/postgres
               desc: it only knows the interfaces Source and Target
     exhaustive:
       # Only where a new value must not be forgotten. Those have a comment: exhaustive:enforce
@@ -64,4 +64,4 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/mujinadb/mujina
+        - github.com/Joaopedroaquino/mujina

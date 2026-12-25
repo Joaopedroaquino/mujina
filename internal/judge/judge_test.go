@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mujinadb/mujina/internal/mask"
-	"github.com/mujinadb/mujina/internal/schema"
+	"github.com/Joaopedroaquino/mujina/internal/mask"
+	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
 // TestColumns reads the columns that people sent. See testdata/columns.txt.

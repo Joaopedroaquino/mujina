@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/mujinadb/mujina/internal/schema"
+	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
 func masker() *Masker { return New([]byte("a secret for tests")) }
@@ -19,7 +19,7 @@ func TestTextKeepsWhatItLooksLike(t *testing.T) {
 	for in, want := range map[string]string{
 		"Ana Souza":                `^[AEIOU][^aeiou][aeiou] [B-Z][aeiou][aeiou][^aeiou][aeiou]$`,
 		"+55 (11) 98765-4321":      `^\+\d\d \(\d\d\) \d{5}-\d{4}$`,
-		"ana.souza@gmail.com":      `^[a-z]{3}\.[a-z]{5}@[a-z]{5}\.zzz$`,
+		"ana.souza@email.test":     `^[a-z]{3}\.[a-z]{5}@[a-z]{5}\.zzzz$`,
 		"see https://acme.com/ana": `^[a-z]{3} https://[a-z]{4}\.zzz/[a-z]{3}$`,
 		"João":                     `^[B-Z][aeiou]\p{L}[aeiou]$`,
 		"Иван":                     `^\p{Lu}\p{Ll}{3}$`,

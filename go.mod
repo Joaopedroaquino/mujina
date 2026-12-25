@@ -1,4 +1,4 @@
-module github.com/mujinadb/mujina
+module github.com/Joaopedroaquino/mujina
 
 go 1.26.0
 

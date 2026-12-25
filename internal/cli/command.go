@@ -8,8 +8,8 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/mujinadb/mujina/internal/judge"
-	"github.com/mujinadb/mujina/internal/postgres"
+	"github.com/Joaopedroaquino/mujina/internal/judge"
+	"github.com/Joaopedroaquino/mujina/internal/postgres"
 )
 
 const (

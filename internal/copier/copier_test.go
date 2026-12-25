@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mujinadb/mujina/internal/judge"
-	"github.com/mujinadb/mujina/internal/schema"
+	"github.com/Joaopedroaquino/mujina/internal/judge"
+	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
 // town is a source in memory: people who live in houses.

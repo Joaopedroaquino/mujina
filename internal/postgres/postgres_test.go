@@ -13,9 +13,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/mujinadb/mujina/internal/copier"
-	"github.com/mujinadb/mujina/internal/judge"
-	"github.com/mujinadb/mujina/internal/postgres"
+	"github.com/Joaopedroaquino/mujina/internal/copier"
+	"github.com/Joaopedroaquino/mujina/internal/judge"
+	"github.com/Joaopedroaquino/mujina/internal/postgres"
 )
 
 // server returns the address of a Postgres where databases can be made and deleted. "make test" starts

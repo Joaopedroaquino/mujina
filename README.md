@@ -46,13 +46,13 @@ Their orders are still theirs. The tables, the indexes and the constraints are t
 With Docker and Go, this copies a made up shop and shows both sides:
 
 ```bash
-git clone https://github.com/mujinadb/mujina && cd mujina && make demo
+git clone https://github.com/Joaopedroaquino/mujina && cd mujina && make demo
 ```
 
 ## Install
 
 ```bash
-go install github.com/mujinadb/mujina/cmd/mujina@latest
+go install github.com/Joaopedroaquino/mujina/cmd/mujina@latest
 ```
 
 It also needs `pg_dump`, of the version of your server or newer. When there is none, it uses the one in Docker. The tests run on Postgres 14, 16 and 18.
