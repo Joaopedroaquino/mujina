@@ -19,6 +19,7 @@ This is on purpose, and it is why **the copy is not anonymous**. Under laws such
 
 - **Ids.** Whoever can also see production can find who each row is.
 - **When things happened**, how many of them, and which rows go together. Somebody with 312 orders still has 312.
+- **Who you asked for, with `--only`.** You typed the number of the customer, so you know who it is. The dates, the groups and the small numbers that stay are about that person. Do not share a copy like this. Prefer an id to an e-mail: what you type stays in the history of your shell.
 - **Groups**, as a status or a country, and small numbers, as a quantity.
 - **A number with a name that Mujina cannot read.** It knows names in English, Portuguese, Spanish and French. A `gehalt` or a `stipendio` that is small, or that repeats a lot, looks like a quantity, and stays.
 - **The shape of what was hidden.** The length, the spaces, the vowels and the amount of digits stay. In a town with one Maximiliano, that is enough.

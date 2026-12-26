@@ -19,9 +19,10 @@ The interesting part of Mujina only calculates. It takes the description of a da
 
 1. **Look.** `Source.Schema` reads the tables, and up to 10,000 rows of each one to learn how many distinct values a column has. Wide values are not even read. `judge.All` gives a verdict to each column.
 2. **Stop, if somebody has to decide.** Nothing was created yet.
+   With `--only`, the rows that somebody asked for are found here too. A wrong number is an error before the old copy is deleted.
 3. **Create the target.** From here on, an error deletes it.
 4. **Ask `pg_dump` how the database is built**, and split the answer into steps. What leads to other servers is left out.
-5. **Pick.** The last rows of each table by its key, and then their parents, until nothing is missing.
+5. **Pick.** The last rows of each table by its key, and then their parents, until nothing is missing. With `--only`, first what points to those rows, and then the parents.
 6. **Build the tables**, without keys, indexes or triggers. The checks are put aside.
 7. **Copy each table.** Rows are read, hidden and written one at a time, so the memory does not grow with the size of the rows.
 8. **Finish.** Keys, indexes, references, triggers, the next number of each sequence, and the checks again.
@@ -40,6 +41,10 @@ The interesting part of Mujina only calculates. It takes the description of a da
 
 **Why rows are addresses.** Picking rows needs to remember which ones were chosen, not what is in them. An address is the partition and the `ctid`. They do not move while the transaction is open.
 
+**Why `--only` goes down first, and then only up.** An order points to a customer, and belongs to them. A product is only needed. From one customer of the demo there are 3 orders and 6 products. One step down from those products there are already 5,144 customers. So nothing that was taken because it is needed brings what points to it.
+
+**Why `--only` is not SQL.** `table.column=value` is one value that Postgres reads as the type of the column. Nothing that is typed can run, and nobody has to learn how the tables are joined.
+
 **Why everything is text.** Postgres already knows how to write and read every type as text. Mujina copies the ones that it never heard of without understanding them, when somebody says that they are harmless.
 
 **Why `pg_dump`.** It knows every kind of thing that a schema can have. Writing it again would be most of the code, and most of the bugs.
@@ -49,6 +54,8 @@ The interesting part of Mujina only calculates. It takes the description of a da
 ## What is known to be hard
 
 - **A very long chain.** A row that points to the one before it, a million times, is followed one step at a time.
+- **A foreign key without an index** makes `--only` read the whole table that has it, because that is the only way to find who points to a row.
+- **A reference that nobody declared** is not followed by `--only`. The table counts as one that nothing connects, and the report has its name.
 - **A table without a key** has no last rows. The first ones are taken, and the seed of its dates is the whole row.
 - **A type that nothing hides** and that cannot be empty stops the copy, until a rule says that it is harmless. PostGIS and `hstore` are examples.
 - **Materialized views** are created and not filled.
