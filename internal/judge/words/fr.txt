@@ -23,12 +23,15 @@ date de naissance
 naissance
 mot de passe
 telephone
+portable
 code postal
 numero fiscal
 identifiant fiscal
+siren
 securite sociale
 numero de carte
 compte bancaire
+poids
 
 [label]
 statut

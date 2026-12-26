@@ -120,9 +120,12 @@ hide      | employes.remuneration          | small            | many
 hide      | employes.prenom                | text             | few: Ana, Rui
 hide      | employes.date_de_naissance     | moment           | many
 hide      | clients.telephone              | number           | few: 1201, 1202
+hide      | clients.portable               | small            | many
 hide      | clients.code_postal            | small            | many
 hide      | comptes.mot_de_passe           | text             | few: abc, xyz
 hide      | entreprises.numero_fiscal      | number           | few: 1201, 1202
+hide      | entreprises.siren              | small            | many
+hide      | patients.poids                 | small            | many
 keep      | commandes.statut               | text             | few: payee, annulee, en attente
 keep      | commandes.état                 | text             | few: valide, brouillon
 keep      | articles.catégorie             | text             | few: livres, jouets
