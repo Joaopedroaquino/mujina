@@ -113,3 +113,19 @@ keep      | shops.opens_at                  | clock            | many
 keep      | order_items.quantity            | small            | many
 keep      | itens.quantidade                | small            | many
 keep      | events.day                      | day partition    | many
+
+# French columns, with only invented values.
+hide      | employes.salaire               | number           | few: 1300, 2400
+hide      | employes.remuneration          | small            | many
+hide      | employes.prenom                | text             | few: Ana, Rui
+hide      | employes.date_de_naissance     | moment           | many
+hide      | clients.telephone              | number           | few: 1201, 1202
+hide      | clients.code_postal            | small            | many
+hide      | comptes.mot_de_passe           | text             | few: abc, xyz
+hide      | entreprises.numero_fiscal      | number           | few: 1201, 1202
+keep      | commandes.statut               | text             | few: payee, annulee, en attente
+keep      | commandes.état                 | text             | few: valide, brouillon
+keep      | articles.catégorie             | text             | few: livres, jouets
+keep      | expeditions.etape              | text             | few: expédiée, annulée
+hide      | commandes.commentaire          | text             | few: payee, annulee
+hide      | commandes.statut               | text             | few: 123456, 654321

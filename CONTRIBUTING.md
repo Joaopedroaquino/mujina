@@ -46,7 +46,7 @@ Each file in [`words`](internal/judge/words) is a language, and all of them are 
 
 A word matches a whole word of the name, and its plural. `birth*` also matches what starts with it, and `*name` what ends with it. A few words together, as in `tax id`, match in that order.
 
-There is no French, German, Italian or Japanese yet. A new language is a good first contribution.
+There is no German, Italian or Japanese yet. A new language is a good first contribution.
 
 ## Add a trap
 
