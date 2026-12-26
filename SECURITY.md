@@ -20,7 +20,7 @@ This is on purpose, and it is why **the copy is not anonymous**. Under laws such
 - **Ids.** Whoever can also see production can find who each row is.
 - **When things happened**, how many of them, and which rows go together. Somebody with 312 orders still has 312.
 - **Groups**, as a status or a country, and small numbers, as a quantity.
-- **A number with a name that Mujina cannot read.** It knows names in English, Portuguese and Spanish. A `salaire` or a `gehalt` that is small, or that repeats a lot, looks like a quantity, and stays.
+- **A number with a name that Mujina cannot read.** It knows names in English, Portuguese, Spanish and French. A `gehalt` or a `stipendio` that is small, or that repeats a lot, looks like a quantity, and stays.
 - **The shape of what was hidden.** The length, the spaces, the vowels and the amount of digits stay. In a town with one Maximiliano, that is enough.
 - **The names of the fields inside JSON.** The values are hidden, and so are names with digits, spaces or an `@`. A name like `ana` used as a field stays.
 - **The code of the database.** Functions, views, triggers and defaults are copied as they are. If there is a password or an address in one of them, it is in the copy too. A trigger that calls another service will call it from the copy.
