@@ -29,3 +29,20 @@ func TestTableNameLeavesOutTheUsualNamespace(t *testing.T) {
 		}
 	}
 }
+
+func TestFind(t *testing.T) {
+	columns := []Column{{Name: "id"}, {Name: "e.mail"}}
+	orders, people := &Table{Space: "public", Name: "orders", Columns: columns}, &Table{Space: "billing", Name: "people", Columns: columns}
+	db := New([]*Table{orders, people})
+	for name, want := range map[string]*Table{
+		"orders.id": orders, "public.orders.id": orders, "orders.e.mail": orders, "billing.people.id": people,
+		"people.id": nil, "orders": nil, "orders.": nil, "orders.x": nil, "": nil,
+	} {
+		if got, _, found := db.Find(name); got != want || found != (want != nil) {
+			t.Errorf("%q: got %v, %v", name, got, found)
+		}
+	}
+	if _, i, _ := db.Find("orders.e.mail"); i != 1 {
+		t.Errorf("got the column %d", i)
+	}
+}
