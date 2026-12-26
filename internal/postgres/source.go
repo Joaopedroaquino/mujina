@@ -192,6 +192,52 @@ func (s *Source) Parents(ctx context.Context, t *schema.Table, r schema.Referenc
 	return all, nil
 }
 
+// Having implements pick.Source. Postgres reads the value as the type of the column.
+func (s *Source) Having(ctx context.Context, t *schema.Table, column int, value string, n int) ([]schema.Address, error) {
+	return s.last(ctx, t, fmt.Sprintf("WHERE this.%s = $1", name(t.Columns[column].Name)), value, n)
+}
+
+// Children implements pick.Source.
+func (s *Source) Children(ctx context.Context, t *schema.Table, r schema.Reference, rows []schema.Address, n int) ([]schema.Address, error) {
+	var on []string
+	for i := range r.From {
+		on = append(on, fmt.Sprintf("parent.%s = this.%s", name(r.Table.Columns[r.To[i]].Name), name(t.Columns[r.From[i]].Name)))
+	}
+	var all []schema.Address
+	for part, places := range byPart(rows) {
+		from, err := s.part(ctx, part)
+		if err != nil {
+			return nil, err
+		}
+		which := fmt.Sprintf("JOIN ONLY %s parent ON %s WHERE parent.ctid = ANY ($1::text::tid[])", from, strings.Join(on, " AND "))
+		some, err := s.last(ctx, t, which, places, n-len(all))
+		if err != nil {
+			return nil, err
+		}
+		if all = append(all, some...); len(all) == n {
+			break
+		}
+	}
+	return all, nil
+}
+
+// last returns up to n rows of a table, called "this", among the ones that a condition finds.
+//
+// With OFFSET 0, Postgres finds the rows first and sorts them after. Without it, it may read the whole
+// table from the end, because it hopes to find enough of them on the way.
+func (s *Source) last(ctx context.Context, t *schema.Table, which, argument string, n int) ([]schema.Address, error) {
+	columns, order := []string{"this.tableoid::text || this.ctid::text AS address"}, []string{}
+	for i, at := range t.Primary {
+		columns = append(columns, fmt.Sprintf("this.%s AS k%d", name(t.Columns[at].Name), i))
+		order = append(order, fmt.Sprintf("k%d DESC", i))
+	}
+	sql := fmt.Sprintf("SELECT address FROM (SELECT %s FROM %s this %s OFFSET 0) found", strings.Join(columns, ", "), s.from(t), which)
+	if len(order) > 0 {
+		sql += " ORDER BY " + strings.Join(order, ", ")
+	}
+	return s.addresses(ctx, fmt.Sprintf("%s LIMIT %d", sql, n), argument)
+}
+
 func (s *Source) addresses(ctx context.Context, sql string, args ...any) ([]schema.Address, error) {
 	rows, err := s.tx.Query(ctx, sql, args...)
 	if err != nil {

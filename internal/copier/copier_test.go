@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/Joaopedroaquino/mujina/internal/judge"
+	"github.com/Joaopedroaquino/mujina/internal/pick"
 	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
@@ -70,6 +71,26 @@ func (s *town) Parents(_ context.Context, t *schema.Table, _ schema.Reference, r
 	for _, a := range rows {
 		for i, house := range s.rows[s.houses] {
 			if house[0] == s.at(t, a)[3] {
+				all = append(all, schema.Address(strconv.Itoa(i)))
+			}
+		}
+	}
+	return all, nil
+}
+
+func (s *town) Having(_ context.Context, t *schema.Table, column int, value string, _ int) (all []schema.Address, _ error) {
+	for i, r := range s.rows[t] {
+		if r[column].Text == value {
+			all = append(all, schema.Address(strconv.Itoa(i)))
+		}
+	}
+	return all, nil
+}
+
+func (s *town) Children(_ context.Context, t *schema.Table, _ schema.Reference, rows []schema.Address, _ int) (all []schema.Address, _ error) {
+	for _, a := range rows {
+		for i, person := range s.rows[t] {
+			if person[3] == s.at(s.houses, a)[0] {
 				all = append(all, schema.Address(strconv.Itoa(i)))
 			}
 		}
@@ -153,6 +174,30 @@ func TestCopy(t *testing.T) {
 	}
 	if len(result.Problems) != 1 || dst.discarded {
 		t.Errorf("a problem at the end got %+v, discarded: %v", result.Problems, dst.discarded)
+	}
+}
+
+func TestACopyOfOneHouse(t *testing.T) {
+	src, dst := newTown(), &empty{rows: map[string][]schema.Row{}}
+	plan, err := Look(t.Context(), src, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start, err := pick.Find(t.Context(), src, plan.Database, []pick.Only{{Column: "houses.id", Value: "2"}}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := Copy(t.Context(), src, dst, plan, Options{Rows: 1, Start: start, Secret: []byte("test")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if houses, people := dst.rows["houses"], dst.rows["people"]; len(houses) != 1 || houses[0][0].Text != "2" || len(people) != 1 || people[0][3].Text != "2" {
+		t.Errorf("got the houses %v and the people %v", houses, people)
+	}
+	for _, one := range result.Tables {
+		if one.More || one.Apart {
+			t.Errorf("got %+v", one)
+		}
 	}
 }
 
