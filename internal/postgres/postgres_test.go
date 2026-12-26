@@ -15,6 +15,7 @@ import (
 
 	"github.com/Joaopedroaquino/mujina/internal/copier"
 	"github.com/Joaopedroaquino/mujina/internal/judge"
+	"github.com/Joaopedroaquino/mujina/internal/pick"
 	"github.com/Joaopedroaquino/mujina/internal/postgres"
 )
 
@@ -235,6 +236,91 @@ func TestTown(t *testing.T) {
 			t.Errorf("there are %s people", got[0])
 		}
 	})
+}
+
+// Somebody has a boss in upper case, events in many partitions, and notes that point to them with three
+// columns. The events of the boss are not of this person.
+func TestOnlyOnePerson(t *testing.T) {
+	t.Parallel()
+	from, _ := town(t)
+	src, err := postgres.OpenSource(t.Context(), link(t, from))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = src.Close(t.Context()) }()
+	plan, err := copier.Look(t.Context(), src, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	only := func(rows int, asked ...pick.Only) (*pgx.Conn, map[string]copier.TableResult) {
+		t.Helper()
+		start, err := pick.Find(t.Context(), src, plan.Database, asked, rows)
+		if err != nil {
+			t.Fatal(err)
+		}
+		to := database(t)
+		dst, err := postgres.CreateTarget(t.Context(), link(t, to), false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = dst.Close(t.Context()) }()
+		result, err := copier.Copy(t.Context(), src, dst, plan, copier.Options{Rows: rows, Start: start, Secret: []byte("test")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		tables := map[string]copier.TableResult{}
+		for _, one := range result.Tables {
+			tables[one.Table.String()] = one
+		}
+		return connect(t, to), tables
+	}
+
+	dst, tables := only(100, pick.Only{Column: "people.email", Value: "Person302@acme.com"})
+	// Person 302 is the boss of 604 and 605. Above are 151, 75, 37, 18, 9, 4, 2 and 1.
+	for sql, want := range map[string]string{
+		"SELECT count(*) FROM people":                                      "11",
+		"SELECT string_agg(id::text, ' ' ORDER BY id) FROM billing.events": "301 603 604 1301 1603 1604 2301 2603 2604 3301 3603 3604 4301 4603 4604",
+		"SELECT count(event_day) FROM billing.notes":                       "15",
+		"SELECT count(*) FROM billing.notes WHERE event_day IS NULL":       "0",
+		`SELECT count(*) FROM "Order Items"`:                               "50",
+		"SELECT count(*) FROM diary":                                       "40",
+	} {
+		if got := ask(t, dst, sql); got[0] != want {
+			t.Errorf("%s: got %s, want %s", sql, got[0], want)
+		}
+	}
+	for table, apart := range map[string]bool{"people": false, "billing.events": false, "billing.notes": false, "teams": true, "diary": true} {
+		if one := tables[table]; one.Apart != apart || one.More {
+			t.Errorf("%s: got %+v", table, one)
+		}
+	}
+
+	// The events of the person fill the table, before the ones of who is further away. The last come first.
+	dst, tables = only(4, pick.Only{Column: "people.email", Value: "person302@acme.com"})
+	if got := ask(t, dst, "SELECT id FROM billing.events ORDER BY id"); !slices.Equal(got, []string{"1301", "2301", "3301", "4301"}) || !tables["billing.events"].More || tables["people"].More {
+		t.Errorf("got the events %v, and %+v", got, tables)
+	}
+
+	for want, asked := range map[string]pick.Only{
+		"no row of people has that value in email":   {Column: "people.email", Value: "nobody@acme.com"},
+		"invalid input syntax for type bigint":       {Column: "people.cpf", Value: "x' OR true --"},
+		"operator does not exist: json":              {Column: "billing.events.payload", Value: "{}"},
+		"there is no column called people.telephone": {Column: "people.telephone", Value: "1"},
+	} {
+		// Each error ends the transaction, so each one has its own.
+		src, err := postgres.OpenSource(t.Context(), link(t, from))
+		if err != nil {
+			t.Fatal(err)
+		}
+		plan, err := copier.Look(t.Context(), src, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := pick.Find(t.Context(), src, plan.Database, []pick.Only{asked}, 5); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("got %v, want %q", err, want)
+		}
+		_ = src.Close(t.Context())
+	}
 }
 
 func TestTheSameSecretMakesTheSameCopy(t *testing.T) {

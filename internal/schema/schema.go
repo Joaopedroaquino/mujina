@@ -4,7 +4,11 @@
 // Mujina does not have to know about it.
 package schema
 
-import "iter"
+import (
+	"iter"
+	"slices"
+	"strings"
+)
 
 // Database is everything that can be copied.
 type Database struct {
@@ -154,6 +158,22 @@ func (d *Database) Columns() iter.Seq2[*Table, int] {
 			}
 		}
 	}
+}
+
+// Find returns the column that somebody wrote as table.column, or as schema.table.column.
+func (d *Database) Find(name string) (t *Table, column int, found bool) {
+	for _, t := range d.Tables {
+		for _, table := range []string{t.String(), t.Space + "." + t.Name} {
+			rest, ok := strings.CutPrefix(name, table+".")
+			if !ok {
+				continue
+			}
+			if i := slices.IndexFunc(t.Columns, func(c Column) bool { return c.Name == rest }); i >= 0 {
+				return t, i, true
+			}
+		}
+	}
+	return nil, 0, false
 }
 
 // Value is what is in one column of one row, as text. The zero Value is NULL.

@@ -43,17 +43,13 @@ func ParseRules(r io.Reader) (Rules, error) {
 // match finds the column of each rule. A rule about a column that is not there is an error, because a
 // wrong letter in a "hide" would leave the right column readable.
 func (r Rules) match(db *schema.Database) (map[place]Rule, error) {
-	names := map[string]place{}
-	for t, i := range db.Columns() {
-		names[t.String()+"."+t.Columns[i].Name] = place{t, i}
-		names[t.Space+"."+t.Name+"."+t.Columns[i].Name] = place{t, i}
-	}
 	said := map[place]Rule{}
 	for _, rule := range r {
-		at, found := names[rule.Column]
+		t, i, found := db.Find(rule.Column)
 		if !found {
 			return nil, fmt.Errorf("there is no column called %s", rule.Column)
 		}
+		at := place{t, i}
 		if before, twice := said[at]; twice && before.Keep != rule.Keep {
 			return nil, fmt.Errorf("one rule keeps and another hides %s", at)
 		}

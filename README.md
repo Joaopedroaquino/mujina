@@ -79,6 +79,20 @@ keep orders.notes      # only the kitchen writes here
 hide products.sku      # it has the name of the supplier in it
 ```
 
+## One customer, to find a bug
+
+```bash
+mujina "$PRODUCTION_URL" postgres://postgres:postgres@localhost/shop --only customers.id=42
+```
+
+The copy starts from that customer. It takes the orders that point to the customer, the items that point to those orders, and the products that they need. It stops there, so the orders of everybody else stay where they are. In the shop of the demo, with 40,000 customers, that is 16 rows.
+
+- **It follows foreign keys.** When none connects a table to the customer, the last rows of that table come as usual, and the report says so.
+- **`--rows` is still the limit of each table.** The report says where there was more.
+- **You know who customer 42 is.** The name is hidden, but the dates and the statuses are of somebody that you chose. Do not share this copy.
+
+It takes other columns too, as in `--only orders.id=7`, and more than one. When a foreign key has no index, Postgres reads that whole table to find the rows.
+
 ## How it works
 
 1. **It reads, in one transaction that cannot write.** The copy is of a single moment. Nobody has to stop working.

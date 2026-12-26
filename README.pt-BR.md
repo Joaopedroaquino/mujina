@@ -74,6 +74,20 @@ keep orders.notes      # só a cozinha escreve aqui
 hide products.sku      # tem o nome do fornecedor
 ```
 
+## Um cliente, para achar um bug
+
+```bash
+mujina "$PRODUCTION_URL" postgres://postgres:postgres@localhost/shop --only customers.id=42
+```
+
+A cópia começa nesse cliente. Ela leva os pedidos que apontam para ele, os itens que apontam para esses pedidos e os produtos de que eles precisam. E para aí, então os pedidos dos outros ficam onde estão. Na loja da demonstração, com 40 mil clientes, isso dá 16 linhas.
+
+- **Ele segue chaves estrangeiras.** Quando nenhuma liga uma tabela ao cliente, as últimas linhas dela vêm como sempre, e o relatório avisa.
+- **`--rows` continua sendo o limite de cada tabela.** O relatório diz onde havia mais.
+- **Você sabe quem é o cliente 42.** O nome fica escondido, mas as datas e os status são de alguém que você escolheu. Não compartilhe essa cópia.
+
+Aceita outras colunas também, como em `--only orders.id=7`, e mais de uma. Quando uma chave estrangeira não tem índice, o Postgres lê aquela tabela inteira para achar as linhas.
+
 ## Como funciona
 
 1. **Ele lê, em uma transação que não pode escrever.** A cópia é de um único momento. Ninguém precisa parar de trabalhar.

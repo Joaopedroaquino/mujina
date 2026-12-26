@@ -62,6 +62,9 @@ func Look(ctx context.Context, src Source, rules judge.Rules) (*Plan, error) {
 type Options struct {
 	// Rows is how many rows of each table to start from. The rows that they need come too.
 	Rows int
+	// Start has the rows that somebody asked for. Then only what belongs to them comes, and what they
+	// need. See pick.Rows.
+	Start []pick.Start
 	// Secret decides what each value becomes. See mask.New.
 	Secret []byte
 	// Doing is told what is being done, in a few words. It may be nil.
@@ -85,6 +88,10 @@ type TableResult struct {
 	Hidden int
 	// Same is how many values had to be hidden and had nothing to hide: a zero, a dash, an empty text.
 	Same int
+	// More says that other rows belong to the start, and were left behind.
+	More bool
+	// Apart says that nothing connects the table to the start. Its rows can be of anybody.
+	Apart bool
 }
 
 // ErrHalf is when a copy failed and what was made could not be deleted.
@@ -119,7 +126,7 @@ func Copy(ctx context.Context, src Source, dst Target, plan *Plan, o Options) (r
 		return nil, err
 	}
 	doing("choosing the rows")
-	selection, err := pick.Rows(ctx, src, plan.Database, o.Rows)
+	selection, err := pick.Rows(ctx, src, plan.Database, o.Rows, o.Start)
 	if err != nil {
 		return nil, err
 	}
@@ -137,9 +144,10 @@ func Copy(ctx context.Context, src Source, dst Target, plan *Plan, o Options) (r
 		if err != nil {
 			return nil, fmt.Errorf("table %s: %w", t, err)
 		}
-		if err := dst.Load(ctx, t, c.over(src.Rows(ctx, t, selection[t]))); err != nil {
+		if err := dst.Load(ctx, t, c.over(src.Rows(ctx, t, selection.Rows[t]))); err != nil {
 			return nil, fmt.Errorf("copying %s: %w", t, err)
 		}
+		c.result.More, c.result.Apart = selection.Cut[t], selection.Apart[t]
 		result.Tables = append(result.Tables, c.result)
 	}
 

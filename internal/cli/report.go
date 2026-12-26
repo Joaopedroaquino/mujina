@@ -13,6 +13,7 @@ import (
 	"github.com/Joaopedroaquino/mujina/internal/copier"
 	"github.com/Joaopedroaquino/mujina/internal/judge"
 	"github.com/Joaopedroaquino/mujina/internal/mask"
+	"github.com/Joaopedroaquino/mujina/internal/pick"
 	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
@@ -47,6 +48,7 @@ type report struct {
 	from, to string
 	rules    string
 	plan     *copier.Plan
+	start    []pick.Start
 	result   *copier.Result
 	took     time.Duration
 }
@@ -127,20 +129,80 @@ func (r *report) copy(out io.Writer) error {
 	l.add("\n%s\n", welcome(r.paint))
 	l.add("  %s was only read.", r.from)
 	l.add("  %s has the copy: %s in %s, made in %s.\n", r.paint.bold(r.to), count(rows, "row"), count(len(r.result.Tables), "table"), r.took.Round(100*time.Millisecond))
+	if len(r.start) > 0 {
+		asked, them := r.asked()
+		l.add("  It has %s, what points to %s, and what all of that needs.\n", asked, them)
+	}
 	hidden, all := r.count()
 	l.add("  %s hidden, in %s of %s.", count(values, "value"), number(hidden), count(all, "column"))
 	if same > 0 {
 		l.add("  %s had nothing to hide, like a zero or a dash.", count(same, "value"))
 	}
 	r.readable(&l)
+	r.limits(&l)
 	r.problems(&l)
-	l.add("\n  %s\n", r.paint.dim("It is hard to say who is who in the copy. It is not impossible, so do not publish it."))
+	last := "It is hard to say who is who in the copy. It is not impossible, so do not publish it."
+	if len(r.start) > 0 {
+		last = "You chose these rows, so you know whose they are. Do not share this copy."
+	}
+	l.add("\n  %s\n", r.paint.dim(last))
 	_, err := io.WriteString(out, l.String())
 	return err
 }
 
-// shown is how many columns are written for each reason. "mujina look" writes them all.
+// asked says how many rows the copy starts from, and how to call them. The values are not in it.
+func (r *report) asked() (what, them string) {
+	var tables []string
+	all := 0
+	rows := map[string]map[schema.Address]bool{}
+	for _, one := range r.start {
+		name := one.Table.String()
+		if rows[name] == nil {
+			tables, rows[name] = append(tables, name), map[schema.Address]bool{}
+		}
+		for _, a := range one.Rows {
+			rows[name][a] = true
+		}
+	}
+	for i, name := range tables {
+		tables[i] = count(len(rows[name]), "row") + " of " + name
+		all += len(rows[name])
+	}
+	if them = "them"; all == 1 {
+		them = "it"
+	}
+	return strings.Join(tables, " and "), them
+}
+
+// limits says what a copy that starts from some rows does not have, and what it has that is not theirs.
+func (r *report) limits(l *lines) {
+	var more, apart []string
+	for _, t := range r.result.Tables {
+		switch {
+		case t.More:
+			more = append(more, t.Table.String())
+		case t.Apart && t.Rows > 0:
+			apart = append(apart, t.Table.String())
+		}
+	}
+	if len(more) > 0 {
+		l.add("\n  %s\n    %s", r.paint.bold("There are more rows of these. --rows takes more"), r.paint.dim(some(more)))
+	}
+	if len(apart) > 0 {
+		l.add("\n  %s\n    %s", r.paint.bold("No foreign key connects these, so their last rows came, whoever they belong to"), r.paint.dim(some(apart)))
+	}
+}
+
+// shown is how many names are written in each list. "mujina look" and --json have them all.
 const shown = 4
+
+func some(names []string) string {
+	s := strings.Join(names[:min(shown, len(names))], ", ")
+	if more := len(names) - shown; more > 0 {
+		s += fmt.Sprintf(" and %s more", number(more))
+	}
+	return s
+}
 
 // readable says what can still be read, which is what somebody has to check.
 func (r *report) readable(l *lines) {
@@ -161,12 +223,7 @@ func (r *report) readable(l *lines) {
 	}
 	l.add("\n  %s", r.paint.bold("Still readable, and why"))
 	for _, reason := range reasons {
-		all := columns[reason]
-		names := strings.Join(all[:min(shown, len(all))], ", ")
-		if more := len(all) - shown; more > 0 {
-			names += fmt.Sprintf(" and %s more", number(more))
-		}
-		l.add("    %s\n      %s", reason, r.paint.dim(names))
+		l.add("    %s\n      %s", reason, r.paint.dim(some(columns[reason])))
 	}
 }
 
@@ -192,15 +249,22 @@ type (
 		To       string        `json:"to,omitempty"`
 		Rules    string        `json:"rules,omitempty"`
 		Seconds  float64       `json:"seconds,omitempty"`
+		Only     []onlyData    `json:"only,omitempty"`
 		Tables   []tableData   `json:"tables"`
 		Problems []problemData `json:"problems,omitempty"`
 		LeftOut  []problemData `json:"leftOut,omitempty"`
+	}
+	onlyData struct {
+		Column string `json:"column"`
+		Rows   int    `json:"rows"`
 	}
 	tableData struct {
 		Name          string       `json:"name"`
 		Rows          int64        `json:"rows"`
 		Hidden        int          `json:"valuesHidden,omitempty"`
 		NothingToHide int          `json:"valuesWithNothingToHide,omitempty"`
+		More          bool         `json:"moreRowsBelong,omitempty"`
+		Apart         bool         `json:"notConnected,omitempty"`
 		Columns       []columnData `json:"columns"`
 	}
 	columnData struct {
@@ -224,6 +288,7 @@ func (r *report) data() reportData {
 		if r.result != nil {
 			made := r.result.Tables[n]
 			one.Rows, one.Hidden, one.NothingToHide = int64(made.Rows), made.Hidden, made.Same
+			one.More, one.Apart = made.More, made.Apart
 		}
 		for i, c := range t.Columns {
 			v := r.plan.Verdicts[t][i]
@@ -240,6 +305,9 @@ func (r *report) data() reportData {
 		return d
 	}
 	d.To, d.Seconds = r.to, r.took.Round(time.Millisecond).Seconds()
+	for _, one := range r.start {
+		d.Only = append(d.Only, onlyData{Column: one.Column, Rows: len(one.Rows)})
+	}
 	for _, p := range r.result.Problems {
 		d.Problems = append(d.Problems, problemData{Kind: p.Step.Kind, Name: p.Step.Name, Error: p.Err.Error()})
 	}
