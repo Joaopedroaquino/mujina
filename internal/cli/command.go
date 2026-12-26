@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/Joaopedroaquino/mujina/internal/judge"
+	"github.com/Joaopedroaquino/mujina/internal/pick"
 	"github.com/Joaopedroaquino/mujina/internal/postgres"
 )
 
@@ -22,10 +23,13 @@ type command struct {
 	from, to      postgres.Link
 	look          bool
 	rows          int
+	only          []pick.Only
 	said          judge.Rules
 	rules         string
 	replace, json bool
 	help, version bool
+	// begun says that the target was touched.
+	begun bool
 }
 
 func parse(args []string) (*command, error) {
@@ -45,6 +49,11 @@ func parse(args []string) (*command, error) {
 	}
 	f.Func("keep", "", say(true))
 	f.Func("hide", "", say(false))
+	f.Func("only", "", func(typed string) error {
+		one, err := pick.ParseOnly(typed)
+		c.only = append(c.only, one)
+		return err
+	})
 
 	// The flag package stops at the first word that is not a flag, and people write them anywhere.
 	var words []string
@@ -82,6 +91,12 @@ func parse(args []string) (*command, error) {
 	}
 	if c.rows < 0 {
 		return nil, fmt.Errorf("--rows cannot be %d", c.rows)
+	}
+	switch {
+	case len(c.only) > 0 && c.look:
+		return nil, errors.New("--only chooses rows, and mujina look is about columns")
+	case len(c.only) > 0 && c.rows == 0:
+		return nil, errors.New("--only needs rows, and --rows 0 is for none")
 	}
 	var err error
 	if c.from, err = postgres.ParseLink(words[0]); err != nil {
@@ -121,6 +136,9 @@ What it does not recognise as harmless, it hides.
 ` + p.bold("Choices") + `
   --rows 1000          rows to start from in each table. What they point to comes too.
                        With 0, only the structure is copied
+  --only table.column=value
+                       start from these rows, and take only what belongs to them. It can be
+                       repeated
   --keep table.column  leave a column as it is
   --hide table.column  hide a column
   --rules file         where to read more of these. mujina.rules is read when it is here
@@ -128,8 +146,9 @@ What it does not recognise as harmless, it hides.
   --json               write the report for a program to read
   --version
 
-` + p.bold("Example") + `
+` + p.bold("Examples") + `
   mujina "$PRODUCTION_URL" postgres://postgres:postgres@localhost/shop
+  mujina "$PRODUCTION_URL" postgres://postgres:postgres@localhost/shop --only customers.id=42
 
 The copy is different each time. Set MUJINA_SECRET to get the same one again.
 It exits with 0 when the copy is made, 1 when it is not, 2 when the command is wrong, and 3 when the

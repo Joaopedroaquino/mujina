@@ -14,6 +14,7 @@ import (
 
 	"github.com/Joaopedroaquino/mujina/internal/copier"
 	"github.com/Joaopedroaquino/mujina/internal/judge"
+	"github.com/Joaopedroaquino/mujina/internal/pick"
 	"github.com/Joaopedroaquino/mujina/internal/postgres"
 )
 
@@ -123,13 +124,20 @@ func (c *command) run(ctx context.Context, env Env, paint paint) (int, error) {
 	if undecided != nil {
 		return Failed, undecided
 	}
+	if len(c.only) > 0 {
+		doing("looking for the rows")
+	}
+	if report.start, err = pick.Find(ctx, src, plan.Database, c.only, c.rows); err != nil {
+		return Failed, err
+	}
+	c.begun = true
 	doing("creating " + c.to.String())
 	dst, err := postgres.CreateTarget(ctx, c.to, c.replace)
 	if err != nil {
 		return Failed, err
 	}
 	defer func() { _ = dst.Close(context.WithoutCancel(ctx)) }()
-	report.result, err = copier.Copy(ctx, src, dst, plan, copier.Options{Rows: c.rows, Secret: secret(env), Doing: doing})
+	report.result, err = copier.Copy(ctx, src, dst, plan, copier.Options{Rows: c.rows, Start: report.start, Secret: secret(env), Doing: doing})
 	if err != nil {
 		return Failed, err
 	}
@@ -186,7 +194,8 @@ func explain(ctx context.Context, err error, c *command) string {
 	if ctx.Err() != nil {
 		what = "Stopped"
 	}
-	if c.look {
+	// With --replace there can be an old copy, and until then it is still there.
+	if c.look || c.replace && !c.begun {
 		return what + ".\nNothing was changed."
 	}
 	if errors.Is(err, copier.ErrHalf) {

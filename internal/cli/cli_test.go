@@ -18,6 +18,7 @@ import (
 	"github.com/Joaopedroaquino/mujina/internal/copier"
 	"github.com/Joaopedroaquino/mujina/internal/judge"
 	"github.com/Joaopedroaquino/mujina/internal/mask"
+	"github.com/Joaopedroaquino/mujina/internal/pick"
 	"github.com/Joaopedroaquino/mujina/internal/schema"
 )
 
@@ -38,6 +39,9 @@ func TestWrongCommands(t *testing.T) {
 		"the second address: write":           {db, "shop"},
 		"--rows cannot be -1":                 {db, db, "--rows", "-1"},
 		"flag provided but not defined: -row": {db, "--row", "1", db},
+		"write it as table.column=value":      {db, db, "--only", "customers.id"},
+		"mujina look is about columns":        {"look", db, "--only", "customers.id=42"},
+		"--rows 0 is for none":                {db, db, "--rows", "0", "--only", "customers.id=42"},
 	} {
 		code, out, problems := mujina(t, args...)
 		if code != Misused || out != "" || !strings.Contains(problems, want) || strings.Contains(problems, "hunter2") {
@@ -160,6 +164,38 @@ func TestReports(t *testing.T) {
 	}
 }
 
+func TestAReportOfSomeRowsSaysWhatIsNotTheirs(t *testing.T) {
+	r := example()
+	users := r.plan.Database.Tables[0]
+	orders, settings, unused := &schema.Table{Name: "orders"}, &schema.Table{Name: "settings"}, &schema.Table{Name: "unused"}
+	r.plan.Database.Tables = append(r.plan.Database.Tables, orders, settings, unused)
+	r.start = []pick.Start{
+		{Column: "users.id", Table: users, Rows: []schema.Address{"a"}},
+		{Column: "users.email", Table: users, Rows: []schema.Address{"a", "b"}},
+		{Column: "orders.id", Table: orders, Rows: []schema.Address{"a"}},
+	}
+	r.result.Tables = append(r.result.Tables, copier.TableResult{Table: orders, Rows: 1000, More: true},
+		copier.TableResult{Table: settings, Rows: 3, Apart: true}, copier.TableResult{Table: unused, Apart: true})
+
+	var made, data bytes.Buffer
+	if err := errors.Join(r.write(&made, false, r.copy), r.write(&data, true, nil)); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"It has 2 rows of users and 1 row of orders, what points to them, and", "--rows takes more\n    orders\n",
+		"whoever they belong to\n    settings\n", "Do not share this copy.",
+	} {
+		if !strings.Contains(made.String(), want) {
+			t.Errorf("%q is not in\n%s", want, made.String())
+		}
+	}
+	var parsed reportData
+	if err := json.Unmarshal(data.Bytes(), &parsed); err != nil || len(parsed.Only) != 3 || parsed.Only[1] != (onlyData{"users.email", 2}) ||
+		!parsed.Tables[1].More || !parsed.Tables[2].Apart || parsed.Tables[0].More || parsed.Tables[0].Apart {
+		t.Errorf("got %+v, %v", parsed, err)
+	}
+}
+
 func TestNumber(t *testing.T) {
 	for n, want := range map[int]string{0: "0", 999: "999", 1000: "1,000", 1234567: "1,234,567"} {
 		if got := number(n); got != want {
@@ -220,6 +256,18 @@ func TestAll(t *testing.T) {
 	}
 	if code, _, problems := mujina(t, at(name), at(name+"_copy")); code != Failed || !strings.Contains(problems, "--replace") {
 		t.Errorf("a second copy: got %d, %q", code, problems)
+	}
+	// A wrong number is found before the old copy is deleted, and the value is not repeated.
+	code, _, problems = mujina(t, at(name), at(name+"_copy"), "--replace", "--only", "users.email=nobody@acme.com")
+	if code != Failed || !strings.Contains(problems, "no row of users has that value in email.\nNothing was changed.") || strings.Contains(problems, "nobody") {
+		t.Errorf("a value that is not there: got %d, %q", code, problems)
+	}
+	if code, _, problems := mujina(t, at(name), at(name+"_copy")); code != Failed || !strings.Contains(problems, "--replace") {
+		t.Errorf("the old copy is gone: got %d, %q", code, problems)
+	}
+	code, out, problems = mujina(t, at(name), at(name+"_copy"), "--replace", "--only", "users.email=ana7@acme.com", "--only", "users.id = 8")
+	if code != Done || !strings.Contains(out, "2 rows in 1 table") || !strings.Contains(out, "It has 2 rows of users, what points to them, and") || strings.Contains(out, "ana7") {
+		t.Errorf("only some rows: got %d, %q, %q", code, out, problems)
 	}
 	if code, out, problems := mujina(t, at(name), at(name+"_copy"), "--replace", "--rows", "0"); code != Done || !strings.Contains(out, "0 rows in 1 table") {
 		t.Errorf("only the structure: got %d, %q, %q", code, out, problems)
