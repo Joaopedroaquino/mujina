@@ -28,7 +28,7 @@ const (
 	Digits Action = "digits"
 	// Shift moves the days of a row, all by the same amount.
 	Shift Action = "shift"
-	// Leaves hides the values inside a JSON document, and leaves its structure.
+	// Leaves hides the values inside a JSON document or hstore, and leaves its structure.
 	Leaves Action = "leaves"
 	// Identifier makes another UUID.
 	Identifier Action = "identifier"
@@ -73,7 +73,7 @@ func Hiding(f schema.Family) Action {
 		return Shift
 	case schema.UUID:
 		return Identifier
-	case schema.JSON:
+	case schema.JSON, schema.HStore:
 		return Leaves
 	case schema.Network:
 		return Network

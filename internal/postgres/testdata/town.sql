@@ -5,6 +5,7 @@
 
 CREATE SCHEMA billing;
 CREATE EXTENSION citext;
+CREATE EXTENSION hstore;
 
 CREATE TYPE mood AS ENUM ('happy', 'sad');
 CREATE DOMAIN email_address AS text CHECK (VALUE ~ '^[^@]+@[^@]+$');
@@ -75,6 +76,14 @@ CREATE TABLE trucks (load int) INHERITS (vehicles);
 CREATE TABLE diary (wrote text, at timestamp, felt tsrange);
 CREATE TABLE nothing (id int PRIMARY KEY, x text);
 CREATE TABLE odd (id int PRIMARY KEY, flags bit(3), tree xml);
+
+-- Trap: an hstore has field names, quoted text, nulls, and can be an array.
+CREATE TABLE preferences (id int PRIMARY KEY, fields hstore NOT NULL, others hstore[], optional hstore, note text);
+INSERT INTO preferences VALUES
+    (1, hstore(ARRAY['display_name', 'mail', 'nothing', 'empty', 'literal_null', 'synthetic@example.com'],
+               ARRAY[E'Dummy \n"Name" \\ path => comma,', 'synthetic@example.com', NULL, '', 'NULL', 'Dummy']),
+        ARRAY[hstore('mail', 'synthetic@example.com'), NULL, ''::hstore], NULL, E'Dummy \n"Name" \\ path => comma,'),
+    (2, ''::hstore, ARRAY[]::hstore[], ''::hstore, NULL);
 
 -- Trap: characters that COPY reads as something else.
 INSERT INTO people (email, name, password, born, joined, cpf, balance, home, last_ip, settings, aliases, others, photo)

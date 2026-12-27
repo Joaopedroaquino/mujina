@@ -116,6 +116,7 @@ const (
 	// Clock is a time without a day, or an amount of time.
 	Clock    Family = "clock"
 	JSON     Family = "json"
+	HStore   Family = "hstore"
 	Binary   Family = "binary"
 	Network  Family = "network"
 	Hardware Family = "hardware"

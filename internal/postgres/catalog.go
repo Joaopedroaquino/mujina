@@ -26,7 +26,7 @@ var families = map[string]schema.Family{
 	"timestamp": schema.Moment, "timestamptz": schema.Moment, "tsrange": schema.Moment, "tstzrange": schema.Moment,
 	"tsmultirange": schema.Moment, "tstzmultirange": schema.Moment,
 	"time": schema.Clock, "timetz": schema.Clock, "interval": schema.Clock,
-	"json": schema.JSON, "jsonb": schema.JSON,
+	"json": schema.JSON, "jsonb": schema.JSON, "hstore": schema.HStore,
 	"bytea": schema.Binary,
 	"inet":  schema.Network, "cidr": schema.Network,
 	"macaddr": schema.Hardware, "macaddr8": schema.Hardware,

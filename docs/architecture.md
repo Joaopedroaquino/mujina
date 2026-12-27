@@ -45,7 +45,7 @@ The interesting part of Mujina only calculates. It takes the description of a da
 
 **Why `--only` is not SQL.** `table.column=value` is one value that Postgres reads as the type of the column. Nothing that is typed can run, and nobody has to learn how the tables are joined.
 
-**Why everything is text.** Postgres already knows how to write and read every type as text. Mujina copies the ones that it never heard of without understanding them, when somebody says that they are harmless.
+**Why everything is text.** Postgres already knows how to write and read every type as text. Mujina copies the ones that it never heard of without understanding them, when somebody says that they are harmless. For JSON and hstore, ordinary field names stay, but names that look like personal values and the text values inside them are hidden.
 
 **Why `pg_dump`.** It knows every kind of thing that a schema can have. Writing it again would be most of the code, and most of the bugs.
 
@@ -57,7 +57,7 @@ The interesting part of Mujina only calculates. It takes the description of a da
 - **A foreign key without an index** makes `--only` read the whole table that has it, because that is the only way to find who points to a row.
 - **A reference that nobody declared** is not followed by `--only`. The table counts as one that nothing connects, and the report has its name.
 - **A table without a key** has no last rows. The first ones are taken, and the seed of its dates is the whole row.
-- **A type that nothing hides** and that cannot be empty stops the copy, until a rule says that it is harmless. PostGIS and `hstore` are examples.
+- **A type that nothing hides** and that cannot be empty stops the copy, until a rule says that it is harmless. PostGIS is an example.
 - **Materialized views** are created and not filled.
 - **An undeclared reference** works when both columns are hidden, or both are kept. It breaks when one side is kept because it is a key and the other has a name that says nothing. A rule fixes it.
 

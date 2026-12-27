@@ -15,6 +15,10 @@ var plainKey = regexp.MustCompile(`^[A-Za-z_$][A-Za-z0-9_$.:-]{0,39}$`)
 
 var manyDigits = regexp.MustCompile(`\d{4}`)
 
+func fieldName(s string) bool {
+	return plainKey.MatchString(s) && !manyDigits.MatchString(s)
+}
+
 // JSON hides the texts and the numbers of a document. The structure, true, false and null stay. What
 // is not JSON becomes an empty document, because it cannot be read to be hidden.
 func (m *Masker) JSON(s string) string {
@@ -70,7 +74,7 @@ func (m *Masker) document(d *json.Decoder, out *bytes.Buffer) error {
 			open = append(open, level{object: t == '{'})
 			continue
 		case string:
-			if !isKey || !plainKey.MatchString(t) || manyDigits.MatchString(t) {
+			if !isKey || !fieldName(t) {
 				token = m.Text(t)
 			}
 		case json.Number:

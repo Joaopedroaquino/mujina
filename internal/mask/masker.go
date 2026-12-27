@@ -66,6 +66,9 @@ func (m *Masker) element(f schema.Family, a Action, list []string) (func(s, seed
 	case Shift:
 		return m.Days, nil
 	case Leaves:
+		if f == schema.HStore {
+			return func(s, _ string) string { return m.HStore(s) }, nil
+		}
 		return func(s, _ string) string { return m.JSON(s) }, nil
 	case Identifier:
 		return func(s, _ string) string { return m.UUID(s) }, nil

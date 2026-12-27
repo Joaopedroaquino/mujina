@@ -152,6 +152,30 @@ func TestTown(t *testing.T) {
 		}
 	})
 
+	t.Run("hstore fields stay and values change", func(t *testing.T) {
+		const checks = `SELECT
+			(fields ? 'display_name' AND fields ? 'mail' AND fields ? 'nothing'
+				AND fields ? 'empty' AND fields ? 'literal_null'
+				AND NOT fields ? 'synthetic@example.com'
+				AND cardinality(akeys(fields)) = 6
+				AND fields->'nothing' IS NULL AND fields->'empty' = ''
+				AND fields->'literal_null' IS NOT NULL AND fields->'literal_null' <> 'NULL'
+				AND fields->'display_name' = note
+				AND fields->'display_name' <> E'Dummy \n"Name" \\ path => comma,'
+				AND fields->'mail' <> 'synthetic@example.com'
+				AND fields->'mail' = others[1]->'mail'
+				AND others[2] IS NULL AND others[3] = ''::hstore
+				AND optional IS NULL)::text FROM preferences WHERE id = 1
+			UNION ALL SELECT (fields = ''::hstore AND cardinality(others) = 0
+				AND optional = ''::hstore)::text FROM preferences WHERE id = 2`
+		if got := ask(t, dst, checks); !slices.Equal(got, []string{"true", "true"}) {
+			t.Errorf("hstore checks failed: %v", got)
+		}
+		if got := ask(t, src, "SELECT fields->'mail' FROM preferences WHERE id = 1"); !slices.Equal(got, []string{"synthetic@example.com"}) {
+			t.Error("the source hstore changed")
+		}
+	})
+
 	t.Run("what identifies one person identifies another", func(t *testing.T) {
 		if got := ask(t, dst, "SELECT count(*) - count(DISTINCT cpf) FROM people"); got[0] != "0" {
 			t.Errorf("%s documents became the same", got[0])
